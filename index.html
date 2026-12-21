@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سیستم حسابداری و مدیریت قرقره کابل</title>
+  <title>سیستم حسابداری، پیش‌فاکتور و مدیریت قرقره کابل</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <style>
     :root {
@@ -20,72 +20,59 @@
       --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 60px;
-    }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
     .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px;
     }
-    header h1 { margin: 0; font-size: 1.35rem; display: flex; align-items: center; gap: 8px; }
+    header h1 { margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 8px; }
     .sync-status {
-      font-size: 0.8rem; padding: 6px 12px; border-radius: 999px;
+      font-size: 0.78rem; padding: 6px 12px; border-radius: 999px;
       background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
       display: flex; align-items: center; gap: 6px;
     }
     .sync-status.offline { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
-    .tabs {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .tab-btn {
       background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      padding: 10px 18px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 500;
-      transition: 0.2s;
+      padding: 9px 15px; border-radius: 10px; cursor: pointer; font-size: 0.86rem; font-weight: 500; transition: 0.2s;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
-    }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     .stat-card .label { color: var(--muted); font-size: 0.82rem; margin-bottom: 6px; }
-    .stat-card .value { font-size: 1.4rem; font-weight: 700; }
+    .stat-card .value { font-size: 1.35rem; font-weight: 700; }
     .stat-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px;
-    }
-    .card h2 { margin: 0 0 16px; font-size: 1.1rem; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-    input, select {
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { margin: 0 0 16px; font-size: 1.08rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.79rem; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
       width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 9px 11px; font-size: 0.9rem; outline: none;
+      border-radius: 8px; padding: 9px 11px; font-size: 0.88rem; outline: none;
     }
-    input:focus, select:focus { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     .btn {
       background: var(--primary); color: #fff; border: none; border-radius: 9px;
-      padding: 10px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+      padding: 9px 16px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: 0.2s;
     }
     .btn:hover { background: var(--primary-hover); }
     .btn-success { background: var(--success); }
-    .btn-danger { background: var(--danger); padding: 5px 10px; font-size: 0.78rem; }
+    .btn-danger { background: var(--danger); padding: 5px 10px; font-size: 0.76rem; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .preview-box {
       background: #0f172a; border: 1px dashed var(--border); border-radius: 10px;
-      padding: 14px; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+      padding: 14px; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
     }
-    .preview-item span { display: block; font-size: 0.78rem; color: var(--muted); }
-    .preview-item strong { font-size: 1rem; color: #34d399; }
+    .preview-item span { display: block; font-size: 0.76rem; color: var(--muted); }
+    .preview-item strong { font-size: 0.98rem; color: #34d399; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th { color: var(--muted); font-weight: 600; background: rgba(15,23,42,0.5); }
-    .badge {
-      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: inline-block;
-    }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; cursor: pointer; display: inline-block; }
     .badge-paid { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
     .badge-unpaid { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
     .badge-link { background: rgba(59,130,246,0.2); color: #60a5fa; font-family: monospace; }
@@ -94,109 +81,107 @@
     .text-amber { color: #fbbf24; }
     .text-red { color: #f87171; }
 
-    /* استایل انتخابگر مدرن قرقره */
-    .reel-picker-box {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin: 14px 0;
-    }
-    .size-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    /* انتخابگر مدرن قرقره */
+    .reel-picker-box { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 14px 0; }
+    .size-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .size-chip {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: 0.15s;
     }
-    .size-chip:hover { border-color: var(--primary); color: var(--text); }
     .size-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .reel-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
-      max-height: 260px;
-      overflow-y: auto;
-      padding: 4px 2px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px;
+      max-height: 240px; overflow-y: auto; padding: 4px 2px;
     }
     .reel-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 12px;
-      cursor: pointer;
-      transition: 0.15s;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 4px;
     }
     .reel-card:hover { background: var(--card-hover); border-color: #60a5fa; }
-    .reel-card.selected {
-      background: rgba(59, 130, 246, 0.18);
-      border-color: var(--primary);
-      box-shadow: 0 0 0 1px rgba(59,130,246,0.4);
-    }
-    .reel-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    .reel-card-rem {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #34d399;
-    }
-    .reel-card-meta {
-      font-size: 0.72rem;
-      color: var(--muted);
-      direction: ltr;
-      text-align: right;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .reel-card.selected { background: rgba(59,130,246,0.18); border-color: var(--primary); }
+    .reel-card-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; }
+    .reel-card-rem { font-size: 1rem; font-weight: 800; color: #34d399; }
+    .reel-card-meta { font-size: 0.71rem; color: var(--muted); direction: ltr; text-align: right; overflow: hidden; text-overflow: ellipsis; }
     .selected-reel-banner {
-      background: rgba(16,185,129,0.12);
-      border: 1px solid rgba(16,185,129,0.35);
-      color: #6ee7b7;
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7;
+      border-radius: 9px; padding: 8px 12px; font-size: 0.83rem; margin-top: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+
+    /* بخش پیش‌فاکتور و چاپ */
+    .inv-paper {
+      background: #ffffff; color: #0f172a; border-radius: 12px; padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35); max-width: 850px; margin: 0 auto;
+    }
+    .inv-paper table { color: #0f172a; }
+    .inv-paper th, .inv-paper td { border: 1px solid #cbd5e1; padding: 8px 10px; white-space: normal; }
+    .inv-paper th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+
+    /* قالب رسمی */
+    .inv-formal .inv-header {
+      border: 2px solid #0f172a; padding: 14px 18px; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 16px;
+    }
+    .inv-formal .inv-title { font-size: 1.35rem; font-weight: 800; }
+    .inv-formal .inv-meta { font-size: 0.85rem; line-height: 1.8; }
+    .inv-formal .inv-customer-box {
+      border: 1px solid #0f172a; padding: 10px 14px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.88rem;
+    }
+
+    /* قالب مدرن و رنگی */
+    .inv-modern { padding: 0; overflow: hidden; }
+    .inv-modern .inv-header {
+      background: linear-gradient(135deg, #0f2942 0%, #2563eb 100%);
+      color: #ffffff; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .inv-modern .inv-title { font-size: 1.5rem; font-weight: 800; }
+    .inv-modern .inv-body { padding: 22px 28px; }
+    .inv-modern .inv-customer-box {
+      background: #eff6ff; border-right: 4px solid #2563eb; border-radius: 8px;
+      padding: 12px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.9rem;
+    }
+    .inv-modern th { background: #1e3a8a; color: #ffffff; border-color: #1e40af; }
+    .inv-modern .inv-total-row { background: #dbeafe; font-weight: 800; }
+
+    .inv-footer {
+      margin-top: 22px; display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 16px; border-top: 1px dashed #94a3b8; padding-top: 16px;
+    }
+    .inv-shaba {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px;
+      font-size: 0.85rem; line-height: 1.7;
+    }
+    .inv-stamp-box { text-align: center; min-width: 150px; }
+    .inv-stamp-box img { max-height: 95px; max-width: 160px; object-fit: contain; display: block; margin: 6px auto 0; }
+
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      header, .tabs, .no-print, #tab-dashboard, #tab-newTx, #tab-transactions, #tab-reels, #tab-customers, #settingsModal {
+        display: none !important;
+      }
+      #tab-invoice { display: block !important; }
+      .inv-paper { box-shadow: none !important; max-width: 100% !important; margin: 0 !important; }
+      .container { max-width: 100% !important; padding: 0 !important; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>⚡ حسابداری و مدیریت برش قرقره‌های کابل</h1>
+      <h1>⚡ حسابداری، پیش‌فاکتور و مدیریت قرقره کابل</h1>
       <div style="display:flex; gap:10px; align-items:center;">
         <div id="syncStatus" class="sync-status">● در حال اتصال به گوگل شیت...</div>
-        <button class="btn btn-outline" onclick="openSettings()">⚙️ تنظیمات بکاپ</button>
+        <button class="btn btn-outline" onclick="openSettings()">⚙️ تنظیمات بکاپ، مهر و شبا</button>
       </div>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('dashboard', this)">📊 داشبورد و گزارش ماهانه</button>
-      <button class="tab-btn" onclick="switchTab('newTx', this)">✂️ ثبت فاکتور جدید (خرید ⇄ فروش)</button>
-      <button class="tab-btn" onclick="switchTab('transactions', this)">🧾 لیست فاکتورها و تسویه ۱۰٪</button>
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">📊 داشبورد</button>
+      <button class="tab-btn" onclick="switchTab('newTx', this)">✂️ ثبت فاکتور</button>
+      <button class="tab-btn" onclick="switchTab('invoice', this)">📄 پیش‌فاکتور و چاپ</button>
+      <button class="tab-btn" onclick="switchTab('transactions', this)">🧾 لیست فاکتورها</button>
+      <button class="tab-btn" onclick="switchTab('customers', this)">👥 مشتریان</button>
       <button class="tab-btn" onclick="switchTab('reels', this)">🧵 انبار قرقره‌ها</button>
     </div>
 
@@ -205,7 +190,7 @@
       <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
         <div>
           <strong>فیلتر ماه گزارش:</strong>
-          <span style="color:var(--muted); font-size:0.85rem; margin-right:8px;">(برای محاسبه سود و ۱۰٪ آخر ماه)</span>
+          <span style="color:var(--muted); font-size:0.84rem; margin-right:8px;">(برای محاسبه سود و ۱۰٪ آخر ماه)</span>
         </div>
         <input type="month" id="reportMonth" style="max-width:220px;" onchange="renderAll()" />
       </div>
@@ -237,9 +222,7 @@
         <h2>خلاصه موجودی انبار بر اساس سایز کابل</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>سایز کابل</th><th>تعداد قرقره</th><th>جمع کل مانده (متر)</th></tr>
-            </thead>
+            <thead><tr><th>سایز کابل</th><th>تعداد قرقره</th><th>جمع کل مانده (متر)</th></tr></thead>
             <tbody id="stockSummaryBody"></tbody>
           </table>
         </div>
@@ -257,8 +240,9 @@
               <input type="date" id="txDate" required />
             </div>
             <div>
-              <label>نام مشتری</label>
-              <input type="text" id="txCustomer" placeholder="مثلاً: شرکت البرز / آقای رضایی" required />
+              <label>نام مشتری (ذخیره خودکار در لیست مشتریان)</label>
+              <input type="text" id="txCustomer" list="customersDatalist" placeholder="نام مشتری را بنویسید یا انتخاب کنید" required />
+              <datalist id="customersDatalist"></datalist>
             </div>
             <div>
               <label>متراژ برش (متر)</label>
@@ -270,7 +254,6 @@
             </div>
           </div>
 
-          <!-- انتخابگر مدرن قرقره -->
           <div class="reel-picker-box">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
               <label style="margin:0; font-size:0.86rem; color:var(--text); font-weight:700;">🧵 انتخاب قرقره (سایز را بزنید و قرقره را انتخاب کنید)</label>
@@ -314,6 +297,67 @@
       </div>
     </section>
 
+    <!-- تب جدید: پیش‌فاکتور و چاپ (رسمی / مدرن) -->
+    <section id="tab-invoice" class="hidden">
+      <div class="card no-print">
+        <h2>📄 صدور پیش‌فاکتور / فاکتور مشتری (بدون نمایش قیمت خرید و سود)</h2>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div>
+            <label>نوع سند</label>
+            <select id="invType" onchange="renderInvoicePreview()">
+              <option value="پیش‌فاکتور">پیش‌فاکتور فروش</option>
+              <option value="فاکتور فروش">فاکتور فروش</option>
+            </select>
+          </div>
+          <div>
+            <label>قالب ظاهری</label>
+            <select id="invTemplate" onchange="renderInvoicePreview()">
+              <option value="modern">مدل مدرن و رنگی</option>
+              <option value="formal">مدل رسمی (کلاسیک)</option>
+            </select>
+          </div>
+          <div>
+            <label>نام مشتری</label>
+            <input type="text" id="invCustomer" list="customersDatalist" placeholder="نام مشتری" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>شماره پیش‌فاکتور / فاکتور</label>
+            <input type="text" id="invNumber" value="1001" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>درصد تخفیف (%)</label>
+            <input type="number" id="invDiscountPct" min="0" max="100" step="0.5" value="0" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>تخفیف مبلغی (تومان)</label>
+            <input type="number" id="invDiscountAmt" min="0" value="0" oninput="renderInvoicePreview()" />
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <strong style="font-size:0.9rem;">➕ اقلام فاکتور (کابل یا اجناس خارج از کابل)</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="addInvItem()">+ افزودن ردیف دلخواه (کابل یا کالای دیگر)</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="clearInvItems()">پاک کردن اقلام</button>
+            </div>
+          </div>
+          <div id="invItemsEditor" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <div style="flex:1; min-width:220px;">
+            <label>توضیحات پایین فاکتور (اختیاری)</label>
+            <input type="text" id="invNote" placeholder="مثلاً: اعتبار پیش‌فاکتور ۲۴ ساعت است / تحویل در محل" oninput="renderInvoicePreview()" />
+          </div>
+          <button class="btn btn-success" style="margin-top:18px;" onclick="window.print()">🖨️ چاپ / ذخیره PDF</button>
+        </div>
+      </div>
+
+      <!-- پیش‌نمایش زنده فاکتور -->
+      <div id="invoicePreviewContainer"></div>
+    </section>
+
     <!-- لیست فاکتورها -->
     <section id="tab-transactions" class="hidden">
       <div class="card">
@@ -334,10 +378,46 @@
                 <th>سود خالص شما</th>
                 <th>وضعیت خرید</th>
                 <th>وضعیت ۱۰٪</th>
-                <th>حذف</th>
+                <th>عملیات</th>
               </tr>
             </thead>
             <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- تب جدید: مدیریت مشتریان -->
+    <section id="tab-customers" class="hidden">
+      <div class="card">
+        <h2>➕ افزودن مشتری جدید</h2>
+        <form id="customerForm" onsubmit="addCustomerManual(event)">
+          <div class="form-grid">
+            <div>
+              <label>نام مشتری / شرکت</label>
+              <input type="text" id="custName" required placeholder="مثلاً: شرکت البرز" />
+            </div>
+            <div>
+              <label>شماره تماس (اختیاری)</label>
+              <input type="text" id="custPhone" placeholder="0912..." />
+            </div>
+            <div>
+              <label>توضیحات / آدرس (اختیاری)</label>
+              <input type="text" id="custNote" placeholder="تهران / پیمانکار برق" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn" style="width:100%;">ذخیره مشتری</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>👥 لیست مشتریان ذخیره‌شده</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>نام مشتری</th><th>شماره تماس</th><th>توضیحات</th><th>تعداد فاکتور</th><th>حذف</th></tr></thead>
+            <tbody id="customersTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -378,15 +458,10 @@
       </div>
 
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
-          <h2 style="margin:0;">لیست قرقره‌های موجود</h2>
-          <button class="btn btn-outline" style="font-size:0.78rem; padding:6px 12px;" onclick="resetReelsToDefault()">🔄 بارگذاری مجدد لیست جدید قرقره‌ها</button>
-        </div>
+        <h2>لیست قرقره‌های موجود</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>کد قرقره</th><th>سایز</th><th>متراژ اولیه</th><th>برش‌های ثبت‌شده</th><th>مانده (متر)</th></tr>
-            </thead>
+            <thead><tr><th>کد قرقره</th><th>سایز</th><th>متراژ اولیه</th><th>برش‌های ثبت‌شده</th><th>مانده (متر)</th></tr></thead>
             <tbody id="reelsTableBody"></tbody>
           </table>
         </div>
@@ -394,15 +469,24 @@
     </section>
   </div>
 
-  <!-- مودال تنظیمات گوگل شیت -->
-  <div id="settingsModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; padding:16px; z-index:99;">
-    <div class="card" style="max-width:500px; width:100%;">
-      <h2>⚙️ اتصال به Google Sheets (بکاپ خودکار)</h2>
-      <p style="font-size:0.85rem; color:var(--muted); line-height:1.6;">
-        لینک Web App شما به‌صورت پیش‌فرض در این فایل تنظیم شده است. در صورت نیاز به تغییر، لینک جدید را اینجا وارد کنید.
-      </p>
+  <!-- مودال تنظیمات: گوگل شیت + شماره شبا + مهر -->
+  <div id="settingsModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center; padding:16px; z-index:99; overflow-y:auto;">
+    <div class="card" style="max-width:520px; width:100%; max-height:92vh; overflow-y:auto;">
+      <h2>⚙️ تنظیمات بکاپ، شماره شبا و مهر</h2>
+
+      <label>نام فروشگاه / فروشنده (در سربرگ فاکتور)</label>
+      <input type="text" id="sellerNameInput" placeholder="مثلاً: البرز پارس کابل" style="margin-bottom:12px;" />
+
+      <label>شماره شبا (خودکار زیر پیش‌فاکتور و فاکتور درج می‌شود)</label>
+      <input type="text" id="shabaInput" placeholder="IR00 0000 0000 0000 0000 0000 00" dir="ltr" style="margin-bottom:12px; text-align:left;" />
+
+      <label>آپلود تصویر مهر و امضا (PNG/JPG)</label>
+      <input type="file" id="stampFileInput" accept="image/*" onchange="handleStampUpload(event)" style="margin-bottom:8px;" />
+      <div id="stampPreviewBox" style="margin-bottom:14px; text-align:center;"></div>
+
       <label>لینک Web App (Google Apps Script URL)</label>
-      <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:14px;" />
+      <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:16px;" />
+
       <div style="display:flex; gap:10px; justify-content:flex-end;">
         <button class="btn btn-outline" onclick="closeSettings()">بستن</button>
         <button class="btn btn-success" onclick="saveSettings()">ذخیره و همگام‌سازی</button>
@@ -412,8 +496,8 @@
 
   <script>
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbx3OenD8W-PoSmhTEH2bJtn5tWHgCMjO0b4vIJTZU7D6h3Y6kAetdhAkLl5iuF8VMW4Vg/exec';
+    const REELS_DATA_VERSION = '2026-12-21-v4';
 
-    // دیتای دقیق و به‌روز قرقره‌ها
     const DEFAULT_REELS = [
       // کابل 2x10
       { id: '2x10-1', size: '2×10', rowNum: '1', initial: 500, remaining: 110, cuts: '230/55/5/100' },
@@ -473,18 +557,33 @@
       { id: '4x10-3', size: '4×10', rowNum: '3', initial: 500, remaining: 500, cuts: '' }
     ];
 
-    let reels = JSON.parse(localStorage.getItem('cable_reels_v3')) || DEFAULT_REELS;
+    let reels = JSON.parse(localStorage.getItem('cable_reels_v4')) || JSON.parse(JSON.stringify(DEFAULT_REELS));
     let transactions = JSON.parse(localStorage.getItem('cable_tx_v1')) || [];
+    let customers = JSON.parse(localStorage.getItem('cable_customers_v1')) || [];
     let sheetUrl = localStorage.getItem('cable_sheet_url') || DEFAULT_SHEET_URL;
+    let sellerName = localStorage.getItem('cable_seller_name') || 'البرز پارس کابل';
+    let shabaNumber = localStorage.getItem('cable_shaba') || '';
+    let stampDataUrl = localStorage.getItem('cable_stamp_img') || '';
+
     let activeSizeFilter = 'همه';
     let selectedReelId = '';
+    let invItems = [
+      { desc: 'کابل ۲×۱۶', qty: 100, unit: 'متر', price: 0 }
+    ];
 
     const fmt = (n) => Math.round(n || 0).toLocaleString('fa-IR');
+    const getPersianToday = () => new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
     function init() {
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById('txDate').value = today;
       document.getElementById('reportMonth').value = today.slice(0, 7);
+
+      // به‌روزرسانی خودکار لیست قرقره‌ها اگر نسخه جدید منتشر شده باشد
+      ensureLatestReelsSynced();
+
+      renderInvItemsEditor();
+      renderInvoicePreview();
       if (sheetUrl) {
         loadFromSheet();
       } else {
@@ -492,24 +591,76 @@
       }
     }
 
+    function ensureLatestReelsSynced() {
+      const savedVer = localStorage.getItem('cable_reels_version');
+      if (savedVer !== REELS_DATA_VERSION) {
+        reels = JSON.parse(JSON.stringify(DEFAULT_REELS));
+        localStorage.setItem('cable_reels_version', REELS_DATA_VERSION);
+        localStorage.setItem('cable_reels_v4', JSON.stringify(reels));
+        if (sheetUrl) syncToSheet();
+      }
+    }
+
     function switchTab(id, btn) {
       document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
       document.getElementById('tab-' + id).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (id === 'invoice') {
+        renderInvItemsEditor();
+        renderInvoicePreview();
+      }
     }
 
     function openSettings() {
       document.getElementById('sheetUrlInput').value = sheetUrl;
+      document.getElementById('sellerNameInput').value = sellerName;
+      document.getElementById('shabaInput').value = shabaNumber;
+      renderStampPreview();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
     function closeSettings() {
       document.getElementById('settingsModal').classList.add('hidden');
     }
+
+    function handleStampUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        stampDataUrl = evt.target.result;
+        localStorage.setItem('cable_stamp_img', stampDataUrl);
+        renderStampPreview();
+        renderInvoicePreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearStamp() {
+      stampDataUrl = '';
+      localStorage.removeItem('cable_stamp_img');
+      renderStampPreview();
+      renderInvoicePreview();
+    }
+
+    function renderStampPreview() {
+      const box = document.getElementById('stampPreviewBox');
+      if (stampDataUrl) {
+        box.innerHTML = `<img src="${stampDataUrl}" style="max-height:80px; border-radius:6px; background:#fff; padding:4px;" /><br><button type="button" class="btn btn-danger" style="margin-top:6px;" onclick="clearStamp()">حذف مهر</button>`;
+      } else {
+        box.innerHTML = `<span style="font-size:0.78rem; color:var(--muted);">هنوز مهری آپلود نشده است.</span>`;
+      }
+    }
+
     function saveSettings() {
       sheetUrl = document.getElementById('sheetUrlInput').value.trim() || DEFAULT_SHEET_URL;
+      sellerName = document.getElementById('sellerNameInput').value.trim() || 'البرز پارس کابل';
+      shabaNumber = document.getElementById('shabaInput').value.trim();
       localStorage.setItem('cable_sheet_url', sheetUrl);
+      localStorage.setItem('cable_seller_name', sellerName);
+      localStorage.setItem('cable_shaba', shabaNumber);
       closeSettings();
+      renderInvoicePreview();
       if (sheetUrl) syncToSheet();
     }
 
@@ -525,12 +676,17 @@
         const res = await fetch(sheetUrl);
         const data = await res.json();
         if (data.status === 'ok') {
-          if (data.reels && data.reels.length > 0) {
+          const savedVer = localStorage.getItem('cable_reels_version');
+          if (savedVer === REELS_DATA_VERSION && data.reels && data.reels.length > 0) {
             reels = data.reels;
           } else {
             await syncToSheet();
           }
-          if (data.transactions) transactions = data.transactions;
+          if (data.transactions) {
+            transactions = data.transactions;
+            // استخراج خودکار نام مشتریان از فاکتورها
+            transactions.forEach(t => ensureCustomerSaved(t.customer));
+          }
           saveLocal();
           updateStatus('● متصل به گوگل شیت', true);
         }
@@ -558,29 +714,47 @@
     }
 
     function saveLocal() {
-      localStorage.setItem('cable_reels_v3', JSON.stringify(reels));
+      localStorage.setItem('cable_reels_v4', JSON.stringify(reels));
       localStorage.setItem('cable_tx_v1', JSON.stringify(transactions));
+      localStorage.setItem('cable_customers_v1', JSON.stringify(customers));
     }
 
-    function resetReelsToDefault() {
-      if (!confirm('لیست قرقره‌ها به لیست جدید ارسالی شما بازنشانی و در گوگل شیت همگام‌سازی شود؟')) return;
-      reels = JSON.parse(JSON.stringify(DEFAULT_REELS));
-      selectedReelId = '';
+    function ensureCustomerSaved(name, phone = '', note = '') {
+      const clean = (name || '').trim();
+      if (!clean) return;
+      if (!customers.some(c => c.name === clean)) {
+        customers.push({ name: clean, phone, note });
+        saveLocal();
+      }
+    }
+
+    function addCustomerManual(e) {
+      e.preventDefault();
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const note = document.getElementById('custNote').value.trim();
+      if (!name) return;
+      const existing = customers.find(c => c.name === name);
+      if (existing) {
+        existing.phone = phone;
+        existing.note = note;
+      } else {
+        customers.push({ name, phone, note });
+      }
+      e.target.reset();
+      saveLocal();
       renderAll();
-      syncToSheet();
-      alert('لیست قرقره‌ها با موفقیت به‌روزرسانی شد.');
     }
 
-    function setSizeFilter(size) {
-      activeSizeFilter = size;
-      renderReelPicker();
+    function deleteCustomer(name) {
+      customers = customers.filter(c => c.name !== name);
+      saveLocal();
+      renderAll();
     }
 
-    function selectReel(id) {
-      selectedReelId = id;
-      document.getElementById('txReel').value = id;
-      renderReelPicker();
-    }
+    // انتخابگر مدرن قرقره
+    function setSizeFilter(size) { activeSizeFilter = size; renderReelPicker(); }
+    function selectReel(id) { selectedReelId = id; document.getElementById('txReel').value = id; renderReelPicker(); }
 
     function renderReelPicker() {
       const sizes = ['همه', ...new Set(reels.map(r => r.size))];
@@ -592,38 +766,31 @@
       const filtered = reels.filter(r => {
         const matchSize = activeSizeFilter === 'همه' || r.size === activeSizeFilter;
         const text = `${r.size} ${r.rowNum} ${r.initial} ${r.remaining} ${r.cuts || ''} ${r.id}`.toLowerCase();
-        const matchQ = !q || text.includes(q);
-        return matchSize && matchQ;
+        return matchSize && (!q || text.includes(q));
       });
 
       const grid = document.getElementById('reelCardsGrid');
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:16px; font-size:0.84rem;">قرقره‌ای با این مشخصات پیدا نشد.</div>';
-      } else {
-        grid.innerHTML = filtered.map(r => {
-          const isSel = r.id === selectedReelId;
-          const cutsLabel = r.cuts ? `${r.initial}/${r.cuts}` : `${r.initial}/`;
-          return `
-            <div class="reel-card ${isSel ? 'selected' : ''}" onclick="selectReel('${r.id}')">
-              <div class="reel-card-top">
-                <span>${r.size}</span>
-                <span style="color:var(--muted); font-size:0.75rem;">ردیف ${r.rowNum}</span>
-              </div>
-              <div class="reel-card-rem">${fmt(r.remaining)} متر</div>
-              <div class="reel-card-meta" title="${cutsLabel}">${cutsLabel}</div>
-            </div>
-          `;
-        }).join('');
-      }
+      grid.innerHTML = filtered.length === 0
+        ? '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:14px;">قرقره‌ای پیدا نشد.</div>'
+        : filtered.map(r => {
+            const isSel = r.id === selectedReelId;
+            const cutsLabel = r.cuts ? `${r.initial}/${r.cuts}` : `${r.initial}/`;
+            return `
+              <div class="reel-card ${isSel ? 'selected' : ''}" onclick="selectReel('${r.id}')">
+                <div class="reel-card-top">
+                  <span>${r.size}</span>
+                  <span style="color:var(--muted); font-size:0.74rem;">ردیف ${r.rowNum}</span>
+                </div>
+                <div class="reel-card-rem">${fmt(r.remaining)} متر</div>
+                <div class="reel-card-meta" title="${cutsLabel}">${cutsLabel}</div>
+              </div>`;
+          }).join('');
 
       const banner = document.getElementById('selectedReelBanner');
       const selReel = reels.find(r => r.id === selectedReelId);
       if (selReel) {
         banner.classList.remove('hidden');
-        banner.innerHTML = `
-          <span>✓ قرقره انتخاب‌شده: <strong>${selReel.size} — ردیف ${selReel.rowNum}</strong> (مانده: <strong>${fmt(selReel.remaining)} متر</strong>)</span>
-          <span style="font-size:0.78rem; color:#a7f3d0;" dir="ltr">${selReel.initial}${selReel.cuts ? '/' + selReel.cuts : '/'}</span>
-        `;
+        banner.innerHTML = `<span>✓ قرقره انتخاب‌شده: <strong>${selReel.size} — ردیف ${selReel.rowNum}</strong> (مانده: <strong>${fmt(selReel.remaining)} متر</strong>)</span><span dir="ltr">${selReel.initial}${selReel.cuts ? '/' + selReel.cuts : '/'}</span>`;
       } else {
         banner.classList.add('hidden');
       }
@@ -633,12 +800,8 @@
       const m = parseFloat(document.getElementById('txMeters').value) || 0;
       const buy = parseFloat(document.getElementById('txBuyPrice').value) || 0;
       const sell = parseFloat(document.getElementById('txSellPrice').value) || 0;
-      const buyTotal = m * buy;
-      const sellTotal = m * sell;
-      const gross = sellTotal - buyTotal;
-      const share10 = gross > 0 ? gross * 0.10 : 0;
-      const net = gross - share10;
-
+      const buyTotal = m * buy, sellTotal = m * sell, gross = sellTotal - buyTotal;
+      const share10 = gross > 0 ? gross * 0.10 : 0, net = gross - share10;
       document.getElementById('prevBuy').textContent = fmt(buyTotal) + ' ت';
       document.getElementById('prevSell').textContent = fmt(sellTotal) + ' ت';
       document.getElementById('prevGross').textContent = fmt(gross) + ' ت';
@@ -650,41 +813,32 @@
       e.preventDefault();
       const reelId = document.getElementById('txReel').value;
       const reel = reels.find(r => r.id === reelId);
-      if (!reel) return alert('لطفاً ابتدا یک قرقره را از کارت‌های بالا انتخاب کنید.');
+      if (!reel) return alert('لطفاً ابتدا یک قرقره را انتخاب کنید.');
       const meters = parseFloat(document.getElementById('txMeters').value);
       if (meters > Number(reel.remaining)) {
         if (!confirm(`متراژ برش (${meters} متر) از مانده قرقره (${reel.remaining} متر) بیشتر است. ادامه می‌دهید؟`)) return;
       }
 
+      const customer = document.getElementById('txCustomer').value.trim();
+      ensureCustomerSaved(customer);
+
       const buyPrice = parseFloat(document.getElementById('txBuyPrice').value);
       const sellPrice = parseFloat(document.getElementById('txSellPrice').value);
-      const buyTotal = meters * buyPrice;
-      const sellTotal = meters * sellPrice;
-      const grossProfit = sellTotal - buyTotal;
-      const ownerShare10 = grossProfit > 0 ? grossProfit * 0.10 : 0;
-      const netProfit = grossProfit - ownerShare10;
-      const id = 'TX-' + Date.now();
-      const linkCode = document.getElementById('txLinkCode').value.trim() || ('LNK-' + (transactions.length + 101));
+      const buyTotal = meters * buyPrice, sellTotal = meters * sellPrice, grossProfit = sellTotal - buyTotal;
+      const ownerShare10 = grossProfit > 0 ? grossProfit * 0.10 : 0, netProfit = grossProfit - ownerShare10;
 
       transactions.unshift({
-        id,
+        id: 'TX-' + Date.now(),
         date: document.getElementById('txDate').value,
-        customer: document.getElementById('txCustomer').value.trim(),
+        customer,
         reelId: reel.id,
         size: reel.size,
         meters,
         cableStart: document.getElementById('txStart').value.trim() || '-',
         cableEnd: document.getElementById('txEnd').value.trim() || '-',
-        buyPrice,
-        sellPrice,
-        buyTotal,
-        sellTotal,
-        grossProfit,
-        ownerShare10,
-        netProfit,
-        is10Paid: false,
-        isBuyPaid: false,
-        linkCode
+        buyPrice, sellPrice, buyTotal, sellTotal, grossProfit, ownerShare10, netProfit,
+        is10Paid: false, isBuyPaid: false,
+        linkCode: document.getElementById('txLinkCode').value.trim() || ('LNK-' + (transactions.length + 101))
       });
 
       reel.remaining = Math.max(0, Number(reel.remaining) - meters);
@@ -697,16 +851,188 @@
       updatePreview();
       renderAll();
       syncToSheet();
-      alert('فاکتور ثبت و از موجودی قرقره کسر شد.');
+      alert('فاکتور ثبت، مشتری ذخیره و متراژ از قرقره کسر شد.');
+    }
+
+    function openTxInInvoice(id) {
+      const tx = transactions.find(t => t.id === id);
+      if (!tx) return;
+      document.getElementById('invType').value = 'فاکتور فروش';
+      document.getElementById('invCustomer').value = tx.customer;
+      document.getElementById('invNumber').value = tx.linkCode;
+      invItems = [{
+        desc: `کابل ${tx.size}` + (tx.cableStart !== '-' || tx.cableEnd !== '-' ? ` (متراژ ${tx.cableStart} تا ${tx.cableEnd})` : ''),
+        qty: Number(tx.meters),
+        unit: 'متر',
+        price: Number(tx.sellPrice)
+      }];
+      const btn = document.querySelectorAll('.tab-btn')[2];
+      switchTab('invoice', btn);
+    }
+
+    // مدیریت اقلام پیش‌فاکتور
+    function addInvItem() {
+      invItems.push({ desc: '', qty: 1, unit: 'عدد', price: 0 });
+      renderInvItemsEditor();
+      renderInvoicePreview();
+    }
+    function removeInvItem(idx) {
+      invItems.splice(idx, 1);
+      renderInvItemsEditor();
+      renderInvoicePreview();
+    }
+    function clearInvItems() {
+      invItems = [];
+      renderInvItemsEditor();
+      renderInvoicePreview();
+    }
+    function updateInvItem(idx, field, val) {
+      if (field === 'qty' || field === 'price') invItems[idx][field] = parseFloat(val) || 0;
+      else invItems[idx][field] = val;
+      renderInvoicePreview();
+    }
+
+    function renderInvItemsEditor() {
+      document.getElementById('invItemsEditor').innerHTML = invItems.map((it, i) => `
+        <div style="display:grid; grid-template-columns: 2fr 0.7fr 0.7fr 1.2fr auto; gap:8px; align-items:center;">
+          <input type="text" value="${it.desc}" placeholder="شرح کالا (کابل یا کالای دیگر)" oninput="updateInvItem(${i},'desc',this.value)" />
+          <input type="number" step="0.1" value="${it.qty}" placeholder="تعداد/متراژ" oninput="updateInvItem(${i},'qty',this.value)" />
+          <input type="text" value="${it.unit}" placeholder="واحد" oninput="updateInvItem(${i},'unit',this.value)" />
+          <input type="number" value="${it.price}" placeholder="فی فروش (تومان)" oninput="updateInvItem(${i},'price',this.value)" />
+          <button type="button" class="btn btn-danger" onclick="removeInvItem(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderInvoicePreview() {
+      const type = document.getElementById('invType').value;
+      const tpl = document.getElementById('invTemplate').value;
+      const cust = document.getElementById('invCustomer').value.trim() || '---';
+      const num = document.getElementById('invNumber').value.trim() || '---';
+      const note = document.getElementById('invNote').value.trim();
+      const discPct = parseFloat(document.getElementById('invDiscountPct').value) || 0;
+      const discAmtInput = parseFloat(document.getElementById('invDiscountAmt').value) || 0;
+      const todayFa = getPersianToday();
+
+      let subtotal = 0;
+      const rowsHtml = invItems.map((it, idx) => {
+        const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
+        subtotal += lineTotal;
+        return `
+          <tr>
+            <td style="text-align:center;">${fmt(idx + 1)}</td>
+            <td>${it.desc || '-'}</td>
+            <td style="text-align:center;">${fmt(it.qty)}</td>
+            <td style="text-align:center;">${it.unit || '-'}</td>
+            <td style="text-align:left;">${fmt(it.price)}</td>
+            <td style="text-align:left; font-weight:700;">${fmt(lineTotal)}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="6" style="text-align:center; color:#64748b;">ردیفی ثبت نشده است.</td></tr>`;
+
+      const pctDiscountVal = Math.round(subtotal * (discPct / 100));
+      const totalDiscount = pctDiscountVal + discAmtInput;
+      const finalTotal = Math.max(0, subtotal - totalDiscount);
+
+      const footerHtml = `
+        <div class="inv-footer">
+          <div style="flex:1; min-width:220px;">
+            ${shabaNumber ? `<div class="inv-shaba"><strong>اطلاعات واریز:</strong><br>شماره شبا: <span dir="ltr" style="font-family:monospace; font-weight:700;">${shabaNumber}</span></div>` : ''}
+            ${note ? `<p style="font-size:0.82rem; color:#475569; margin-top:8px;"><strong>توضیحات:</strong> ${note}</p>` : ''}
+          </div>
+          <div class="inv-stamp-box">
+            <div style="font-size:0.82rem; font-weight:700;">مهر و امضای فروشنده</div>
+            ${stampDataUrl ? `<img src="${stampDataUrl}" alt="مهر" />` : `<div style="height:60px;"></div>`}
+          </div>
+        </div>`;
+
+      const totalsHtml = `
+        <tr>
+          <td colspan="5" style="text-align:left; font-weight:700;">جمع کل (تومان)</td>
+          <td style="text-align:left; font-weight:700;">${fmt(subtotal)}</td>
+        </tr>
+        ${totalDiscount > 0 ? `
+        <tr>
+          <td colspan="5" style="text-align:left; color:#dc2626; font-weight:700;">تخفیف ${discPct > 0 ? `(${discPct}٪)` : ''}</td>
+          <td style="text-align:left; color:#dc2626; font-weight:700;">- ${fmt(totalDiscount)}</td>
+        </tr>` : ''}
+        <tr class="inv-total-row">
+          <td colspan="5" style="text-align:left; font-size:1rem; font-weight:800;">مبلغ قابل پرداخت (تومان)</td>
+          <td style="text-align:left; font-size:1.05rem; font-weight:800;">${fmt(finalTotal)}</td>
+        </tr>`;
+
+      const container = document.getElementById('invoicePreviewContainer');
+      if (tpl === 'modern') {
+        container.innerHTML = `
+          <div class="inv-paper inv-modern">
+            <div class="inv-header">
+              <div>
+                <div class="inv-title">${type}</div>
+                <div style="font-size:0.9rem; opacity:0.9; margin-top:4px;">${sellerName}</div>
+              </div>
+              <div style="text-align:left; font-size:0.88rem; line-height:1.8;">
+                <div>شماره: <strong>${num}</strong></div>
+                <div>تاریخ: <strong>${todayFa}</strong></div>
+              </div>
+            </div>
+            <div class="inv-body">
+              <div class="inv-customer-box">
+                <div><strong>نام مشتری:</strong> ${cust}</div>
+                <div><strong>تاریخ صدور:</strong> ${todayFa}</div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:45px; text-align:center;">ردیف</th>
+                    <th>شرح کالا / خدمات</th>
+                    <th style="width:80px; text-align:center;">مقدار</th>
+                    <th style="width:70px; text-align:center;">واحد</th>
+                    <th style="width:120px; text-align:left;">فی (تومان)</th>
+                    <th style="width:130px; text-align:left;">مبلغ کل (تومان)</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}${totalsHtml}</tbody>
+              </table>
+              ${footerHtml}
+            </div>
+          </div>`;
+      } else {
+        container.innerHTML = `
+          <div class="inv-paper inv-formal">
+            <div class="inv-header">
+              <div>
+                <div class="inv-title">${type}</div>
+                <div style="font-size:0.9rem; margin-top:4px;">فروشنده: <strong>${sellerName}</strong></div>
+              </div>
+              <div class="inv-meta">
+                <div>شماره سند: <strong>${num}</strong></div>
+                <div>تاریخ: <strong>${todayFa}</strong></div>
+              </div>
+            </div>
+            <div class="inv-customer-box">
+              <div><strong>خریدار / نام مشتری:</strong> ${cust}</div>
+              <div><strong>تاریخ به روز ایران:</strong> ${todayFa}</div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:45px; text-align:center;">ردیف</th>
+                  <th>شرح کالا</th>
+                  <th style="width:80px; text-align:center;">تعداد/متراژ</th>
+                  <th style="width:70px; text-align:center;">واحد</th>
+                  <th style="width:120px; text-align:left;">فی واحد</th>
+                  <th style="width:130px; text-align:left;">مبلغ کل (تومان)</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}${totalsHtml}</tbody>
+            </table>
+            ${footerHtml}
+          </div>`;
+      }
     }
 
     function toggleStatus(id, field) {
       const tx = transactions.find(t => t.id === id);
-      if (tx) {
-        tx[field] = !tx[field];
-        renderAll();
-        syncToSheet();
-      }
+      if (tx) { tx[field] = !tx[field]; renderAll(); syncToSheet(); }
     }
 
     function deleteTx(id) {
@@ -748,7 +1074,6 @@
       });
 
       const totalStock = reels.reduce((s, r) => s + Number(r.remaining), 0);
-
       document.getElementById('statNetProfit').textContent = fmt(net) + ' تومان';
       document.getElementById('statGrossProfit').textContent = 'سود ناخالص: ' + fmt(gross) + ' تومان';
       document.getElementById('statMetersSold').textContent = fmt(meters) + ' متر';
@@ -768,6 +1093,21 @@
         .map(([size, d]) => `<tr><td><strong>${size}</strong></td><td>${fmt(d.count)} قرقره</td><td class="text-green">${fmt(d.total)} متر</td></tr>`)
         .join('');
 
+      document.getElementById('customersDatalist').innerHTML = customers
+        .map(c => `<option value="${c.name}"></option>`).join('');
+
+      document.getElementById('customersTableBody').innerHTML = customers.map(c => {
+        const count = transactions.filter(t => t.customer === c.name).length;
+        return `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td dir="ltr">${c.phone || '-'}</td>
+            <td style="color:var(--muted);">${c.note || '-'}</td>
+            <td>${fmt(count)} فاکتور</td>
+            <td><button class="btn btn-danger" onclick="deleteCustomer('${c.name.replace(/'/g,"\\'")}')">حذف</button></td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--muted);">هنوز مشتری ذخیره نشده است.</td></tr>';
+
       renderReelPicker();
 
       document.getElementById('txTableBody').innerHTML = transactions.map(t => `
@@ -784,7 +1124,10 @@
           <td class="text-green"><strong>${fmt(t.netProfit)}</strong></td>
           <td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td>
           <td><span class="badge ${t.is10Paid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','is10Paid')">${t.is10Paid ? 'زده شد ✓' : 'زده نشده'}</span></td>
-          <td><button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button></td>
+          <td>
+            <button class="btn btn-sm" onclick="openTxInInvoice('${t.id}')">🖨️ چاپ</button>
+            <button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button>
+          </td>
         </tr>
       `).join('') || '<tr><td colspan="13" style="text-align:center; color:var(--muted);">هنوز فاکتوری ثبت نشده است.</td></tr>';
 
