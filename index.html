@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سیستم حسابداری و مدیریت قرقره کابل</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #26354d;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 60px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; display: flex; align-items: center; gap: 8px; }
+    .sync-status {
+      font-size: 0.8rem; padding: 6px 12px; border-radius: 999px;
+      background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .sync-status.offline { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 500;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .stat-card .label { color: var(--muted); font-size: 0.82rem; margin-bottom: 6px; }
+    .stat-card .value { font-size: 1.4rem; font-weight: 700; }
+    .stat-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { margin: 0 0 16px; font-size: 1.1rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 9px;
+      padding: 10px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); padding: 5px 10px; font-size: 0.78rem; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .preview-box {
+      background: #0f172a; border: 1px dashed var(--border); border-radius: 10px;
+      padding: 14px; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+    }
+    .preview-item span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .preview-item strong { font-size: 1rem; color: #34d399; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; background: rgba(15,23,42,0.5); }
+    .badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: inline-block;
+    }
+    .badge-paid { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-unpaid { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .badge-link { background: rgba(59,130,246,0.2); color: #60a5fa; font-family: monospace; }
+    .hidden { display: none; }
+    .text-green { color: #34d399; }
+    .text-amber { color: #fbbf24; }
+    .text-red { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ حسابداری و مدیریت برش قرقره‌های کابل</h1>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div id="syncStatus" class="sync-status">● در حال اتصال به گوگل شیت...</div>
+        <button class="btn btn-outline" onclick="openSettings()">⚙️ تنظیمات بکاپ</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">📊 داشبورد و گزارش ماهانه</button>
+      <button class="tab-btn" onclick="switchTab('newTx', this)">✂️ ثبت فاکتور جدید (خرید ⇄ فروش)</button>
+      <button class="tab-btn" onclick="switchTab('transactions', this)">🧾 لیست فاکتورها و تسویه ۱۰٪</button>
+      <button class="tab-btn" onclick="switchTab('reels', this)">🧵 انبار قرقره‌ها</button>
+    </div>
+
+    <!-- داشبورد -->
+    <section id="tab-dashboard">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <strong>فیلتر ماه گزارش:</strong>
+          <span style="color:var(--muted); font-size:0.85rem; margin-right:8px;">(برای محاسبه سود و ۱۰٪ آخر ماه)</span>
+        </div>
+        <input type="month" id="reportMonth" style="max-width:220px;" onchange="renderAll()" />
+      </div>
+
+      <div class="grid">
+        <div class="stat-card">
+          <div class="label">سود خالص شما (پس از کسر ۱۰٪)</div>
+          <div class="value text-green" id="statNetProfit">0 تومان</div>
+          <div class="sub" id="statGrossProfit">سود ناخالص: 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">متراژ کابل فروخته‌شده</div>
+          <div class="value" id="statMetersSold">0 متر</div>
+          <div class="sub" id="statTxCount">0 فاکتور در این ماه</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">۱۰٪ صاحب مغازه (تسویه‌نشده)</div>
+          <div class="value text-red" id="statUnpaid10">0 تومان</div>
+          <div class="sub" id="statPaid10">پرداخت‌شده: 0 تومان</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">مجموع بدهی اصل خرید (پرداخت‌نشده)</div>
+          <div class="value text-amber" id="statUnpaidBuy">0 تومان</div>
+          <div class="sub" id="statTotalStock">موجودی کل انبار: 0 متر</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>خلاصه موجودی انبار بر اساس سایز کابل</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>سایز کابل</th><th>تعداد قرقره</th><th>جمع کل مانده (متر)</th></tr>
+            </thead>
+            <tbody id="stockSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ثبت فاکتور جدید -->
+    <section id="tab-newTx" class="hidden">
+      <div class="card">
+        <h2>✂️ ثبت دوگانه فاکتور (خرید از صاحب مغازه لینک‌شده به فروش مشتری)</h2>
+        <form id="txForm" onsubmit="addTransaction(event)">
+          <div class="form-grid">
+            <div>
+              <label>تاریخ</label>
+              <input type="date" id="txDate" required />
+            </div>
+            <div>
+              <label>نام مشتری</label>
+              <input type="text" id="txCustomer" placeholder="مثلاً: شرکت البرز / آقای رضایی" required />
+            </div>
+            <div>
+              <label>انتخاب قرقره</label>
+              <select id="txReel" required onchange="onReelSelect()"></select>
+            </div>
+            <div>
+              <label>متراژ برش (متر)</label>
+              <input type="number" step="0.1" id="txMeters" placeholder="مثلاً: 120" required oninput="updatePreview()" />
+            </div>
+            <div>
+              <label>سر کابل (شماره متراژ شروع)</label>
+              <input type="text" id="txStart" placeholder="مثلاً: 0450" />
+            </div>
+            <div>
+              <label>ته کابل (شماره متراژ پایان)</label>
+              <input type="text" id="txEnd" placeholder="مثلاً: 0570" />
+            </div>
+            <div>
+              <label>فی خرید هر متر (از صاحب مغازه)</label>
+              <input type="number" id="txBuyPrice" placeholder="تومان" required oninput="updatePreview()" />
+            </div>
+            <div>
+              <label>فی فروش هر متر (به مشتری)</label>
+              <input type="number" id="txSellPrice" placeholder="تومان" required oninput="updatePreview()" />
+            </div>
+            <div>
+              <label>کد لینک فاکتور (خودکار/دلخواه)</label>
+              <input type="text" id="txLinkCode" placeholder="خودکار ساخته می‌شود" />
+            </div>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-item"><span>جمع خرید (اصل پول صاحب مغازه)</span><strong id="prevBuy" style="color:#fbbf24;">0</strong></div>
+            <div class="preview-item"><span>جمع فروش (دریافتی از مشتری)</span><strong id="prevSell" style="color:#60a5fa;">0</strong></div>
+            <div class="preview-item"><span>سود ناخالص</span><strong id="prevGross">0</strong></div>
+            <div class="preview-item"><span>سهم ۱۰٪ صاحب مغازه (از سود)</span><strong id="prev10" style="color:#f87171;">0</strong></div>
+            <div class="preview-item"><span>سود خالص شما</span><strong id="prevNet">0</strong></div>
+          </div>
+
+          <button type="submit" class="btn btn-success">ثبت فاکتور + کسر از قرقره + بکاپ خودکار</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- لیست فاکتورها -->
+    <section id="tab-transactions" class="hidden">
+      <div class="card">
+        <h2>🧾 تاریخچه فاکتورها و وضعیت پرداخت ۱۰٪ و خرید</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>کد لینک</th>
+                <th>تاریخ</th>
+                <th>مشتری</th>
+                <th>قرقره / سایز</th>
+                <th>متراژ</th>
+                <th>سر و ته کابل</th>
+                <th>خرید کل</th>
+                <th>فروش کل</th>
+                <th>۱۰٪ صاحب مغازه</th>
+                <th>سود خالص شما</th>
+                <th>وضعیت خرید</th>
+                <th>وضعیت ۱۰٪</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- انبار قرقره‌ها -->
+    <section id="tab-reels" class="hidden">
+      <div class="card">
+        <h2>➕ افزودن قرقره جدید به انبار</h2>
+        <form id="reelForm" onsubmit="addReel(event)">
+          <div class="form-grid">
+            <div>
+              <label>سایز کابل</label>
+              <select id="newReelSize" required>
+                <option value="2×10">2×10</option>
+                <option value="2×16">2×16</option>
+                <option value="2×25">2×25</option>
+                <option value="2×35">2×35</option>
+                <option value="4×10">4×10</option>
+                <option value="4×16">4×16</option>
+                <option value="4×25">4×25</option>
+                <option value="4×35">4×35</option>
+              </select>
+            </div>
+            <div>
+              <label>شماره ردیف/کد</label>
+              <input type="text" id="newReelRow" placeholder="مثلاً: 14" required />
+            </div>
+            <div>
+              <label>متراژ اولیه (متر)</label>
+              <input type="number" id="newReelInit" required />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn" style="width:100%;">افزودن قرقره</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>لیست قرقره‌های موجود</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>کد قرقره</th><th>سایز</th><th>متراژ اولیه</th><th>برش‌های ثبت‌شده</th><th>مانده (متر)</th></tr>
+            </thead>
+            <tbody id="reelsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- مودال تنظیمات گوگل شیت -->
+  <div id="settingsModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; padding:16px; z-index:99;">
+    <div class="card" style="max-width:500px; width:100%;">
+      <h2>⚙️ اتصال به Google Sheets (بکاپ خودکار)</h2>
+      <p style="font-size:0.85rem; color:var(--muted); line-height:1.6;">
+        لینک Web App شما به‌صورت پیش‌فرض در این فایل تنظیم شده است. در صورت نیاز به تغییر، لینک جدید را اینجا وارد کنید.
+      </p>
+      <label>لینک Web App (Google Apps Script URL)</label>
+      <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:14px;" />
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeSettings()">بستن</button>
+        <button class="btn btn-success" onclick="saveSettings()">ذخیره و همگام‌سازی</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // لینک گوگل اسکریپت پیش‌فرض شما
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbx3OenD8W-PoSmhTEH2bJtn5tWHgCMjO0b4vIJTZU7D6h3Y6kAetdhAkLl5iuF8VMW4Vg/exec';
+
+    // دیتای اولیه قرقره‌ها استخراج‌شده از فایل گزارش ۳۰ آذر ۱۴۰۵
+    const DEFAULT_REELS = [
+      // کابل 2x10
+      { id: '2x10-1', size: '2×10', rowNum: '1', initial: 500, remaining: 54, cuts: '160/93/54/54/85' },
+      { id: '2x10-2', size: '2×10', rowNum: '2', initial: 600, remaining: 110, cuts: '220/53/155/62' },
+      { id: '2x10-3', size: '2×10', rowNum: '3', initial: 504, remaining: 64, cuts: '75/182/125/58' },
+      { id: '2x10-4', size: '2×10', rowNum: '4', initial: 681, remaining: 68, cuts: '' },
+      { id: '2x10-5', size: '2×10', rowNum: '5', initial: 105, remaining: 105, cuts: '' },
+      { id: '2x10-6', size: '2×10', rowNum: '6', initial: 500, remaining: 131, cuts: '219/150' },
+      { id: '2x10-7', size: '2×10', rowNum: '7', initial: 500, remaining: 190, cuts: '150/160' },
+      { id: '2x10-8', size: '2×10', rowNum: '8', initial: 494, remaining: 494, cuts: '' },
+      { id: '2x10-9', size: '2×10', rowNum: '9', initial: 405, remaining: 165, cuts: '147/93' },
+      // کابل 2x35
+      { id: '2x35-1', size: '2×35', rowNum: '1', initial: 500, remaining: 110, cuts: '230/55/5/100' },
+      { id: '2x35-2', size: '2×35', rowNum: '2', initial: 500, remaining: 150, cuts: '150/130/30/40' },
+      { id: '2x35-3', size: '2×35', rowNum: '3', initial: 500, remaining: 485, cuts: '15' },
+      { id: '2x35-4', size: '2×35', rowNum: '4', initial: 500, remaining: 500, cuts: '' },
+      { id: '2x35-5', size: '2×35', rowNum: '5', initial: 500, remaining: 500, cuts: '' },
+      { id: '2x35-6', size: '2×35', rowNum: '6', initial: 499, remaining: 499, cuts: '' },
+      // کابل 2x16
+      { id: '2x16-1', size: '2×16', rowNum: '1', initial: 500, remaining: 70, cuts: '100/100/80/150' },
+      { id: '2x16-2', size: '2×16', rowNum: '2', initial: 500, remaining: 64, cuts: '200/60/50/17/85/24' },
+      { id: '2x16-3', size: '2×16', rowNum: '3', initial: 53, remaining: 53, cuts: '' },
+      { id: '2x16-4', size: '2×16', rowNum: '4', initial: 500, remaining: 100, cuts: '300/100' },
+      { id: '2x16-5', size: '2×16', rowNum: '5', initial: 500, remaining: 205, cuts: '75/80/120/20' },
+      { id: '2x16-6', size: '2×16', rowNum: '6', initial: 500, remaining: 500, cuts: '' },
+      { id: '2x16-7', size: '2×16', rowNum: '7', initial: 500, remaining: 500, cuts: '' },
+      // کابل 4x16
+      { id: '4x16-1', size: '4×16', rowNum: '1', initial: 500, remaining: 50, cuts: '450' },
+      { id: '4x16-2', size: '4×16', rowNum: '2', initial: 500, remaining: 57, cuts: '65/100/20/35/120/23/80' },
+      { id: '4x16-3', size: '4×16', rowNum: '3', initial: 600, remaining: 50, cuts: '40/310/80/120' },
+      { id: '4x16-4', size: '4×16', rowNum: '4', initial: 500, remaining: 50, cuts: '60/150/150/20/70' },
+      { id: '4x16-5', size: '4×16', rowNum: '5', initial: 103, remaining: 103, cuts: '' },
+      { id: '4x16-6', size: '4×16', rowNum: '6', initial: 500, remaining: 500, cuts: '' },
+      { id: '4x16-7', size: '4×16', rowNum: '7', initial: 500, remaining: 500, cuts: '' },
+      // کابل 2x25
+      { id: '2x25-1', size: '2×25', rowNum: '1', initial: 505, remaining: 55, cuts: '170/65/45/170' },
+      { id: '2x25-2', size: '2×25', rowNum: '2', initial: 230, remaining: 130, cuts: '100' },
+      { id: '2x25-3', size: '2×25', rowNum: '3', initial: 500, remaining: 50, cuts: '450' },
+      { id: '2x25-4', size: '2×25', rowNum: '4', initial: 600, remaining: 90, cuts: '240/190/80' },
+      { id: '2x25-5', size: '2×25', rowNum: '5', initial: 500, remaining: 90, cuts: '410' },
+      { id: '2x25-6', size: '2×25', rowNum: '6', initial: 500, remaining: 120, cuts: '220/160' },
+      { id: '2x25-7', size: '2×25', rowNum: '7', initial: 500, remaining: 150, cuts: '350' },
+      { id: '2x25-8', size: '2×25', rowNum: '8', initial: 500, remaining: 200, cuts: '245/25/30' },
+      { id: '2x25-9', size: '2×25', rowNum: '9', initial: 500, remaining: 100, cuts: '170/125/105' },
+      { id: '2x25-10', size: '2×25', rowNum: '10', initial: 500, remaining: 155, cuts: '345' },
+      { id: '2x25-11', size: '2×25', rowNum: '11', initial: 500, remaining: 500, cuts: '' },
+      { id: '2x25-12', size: '2×25', rowNum: '12', initial: 500, remaining: 500, cuts: '' },
+      { id: '2x25-13', size: '2×25', rowNum: '13', initial: 503, remaining: 172, cuts: '61/40/230' },
+      // کابل 4x25
+      { id: '4x25-1', size: '4×25', rowNum: '1', initial: 500, remaining: 243, cuts: '235/22' },
+      { id: '4x25-2', size: '4×25', rowNum: '2', initial: 500, remaining: 500, cuts: '' },
+      { id: '4x25-3', size: '4×25', rowNum: '3', initial: 494, remaining: 494, cuts: '' },
+      // کابل 4x10
+      { id: '4x10-1', size: '4×10', rowNum: '1', initial: 500, remaining: 55, cuts: '40/65/50/55/30/70/35/100' },
+      { id: '4x10-2', size: '4×10', rowNum: '2', initial: 500, remaining: 130, cuts: '120/250' },
+      { id: '4x10-3', size: '4×10', rowNum: '3', initial: 500, remaining: 500, cuts: '' }
+    ];
+
+    let reels = JSON.parse(localStorage.getItem('cable_reels_v1')) || DEFAULT_REELS;
+    let transactions = JSON.parse(localStorage.getItem('cable_tx_v1')) || [];
+    let sheetUrl = localStorage.getItem('cable_sheet_url') || DEFAULT_SHEET_URL;
+
+    const fmt = (n) => Math.round(n || 0).toLocaleString('fa-IR');
+
+    function init() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('txDate').value = today;
+      document.getElementById('reportMonth').value = today.slice(0, 7);
+      if (sheetUrl) {
+        loadFromSheet();
+      } else {
+        renderAll();
+      }
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function openSettings() {
+      document.getElementById('sheetUrlInput').value = sheetUrl;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+    function saveSettings() {
+      sheetUrl = document.getElementById('sheetUrlInput').value.trim() || DEFAULT_SHEET_URL;
+      localStorage.setItem('cable_sheet_url', sheetUrl);
+      closeSettings();
+      if (sheetUrl) syncToSheet();
+    }
+
+    function updateStatus(msg, online) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = msg;
+      el.className = 'sync-status' + (online ? '' : ' offline');
+    }
+
+    async function loadFromSheet() {
+      try {
+        updateStatus('● در حال دریافت از گوگل شیت...', true);
+        const res = await fetch(sheetUrl);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          if (data.reels && data.reels.length > 0) {
+            reels = data.reels;
+          } else {
+            // اگر گوگل شیت هنوز خالی است، دیتای اولیه قرقره‌ها را ارسال کن
+            await syncToSheet();
+          }
+          if (data.transactions) transactions = data.transactions;
+          saveLocal();
+          updateStatus('● متصل به گوگل شیت', true);
+        }
+      } catch (e) {
+        updateStatus('● خطا در اتصال (ذخیره محلی فعال)', false);
+      }
+      renderAll();
+    }
+
+    async function syncToSheet() {
+      saveLocal();
+      if (!sheetUrl) return;
+      try {
+        updateStatus('● در حال بکاپ در گوگل شیت...', true);
+        await fetch(sheetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'syncAll', reels, transactions })
+        });
+        updateStatus('● بکاپ خودکار ذخیره شد', true);
+      } catch (e) {
+        updateStatus('● خطا در بکاپ آنلاین', false);
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem('cable_reels_v1', JSON.stringify(reels));
+      localStorage.setItem('cable_tx_v1', JSON.stringify(transactions));
+    }
+
+    function updatePreview() {
+      const m = parseFloat(document.getElementById('txMeters').value) || 0;
+      const buy = parseFloat(document.getElementById('txBuyPrice').value) || 0;
+      const sell = parseFloat(document.getElementById('txSellPrice').value) || 0;
+      const buyTotal = m * buy;
+      const sellTotal = m * sell;
+      const gross = sellTotal - buyTotal;
+      const share10 = gross > 0 ? gross * 0.10 : 0;
+      const net = gross - share10;
+
+      document.getElementById('prevBuy').textContent = fmt(buyTotal) + ' ت';
+      document.getElementById('prevSell').textContent = fmt(sellTotal) + ' ت';
+      document.getElementById('prevGross').textContent = fmt(gross) + ' ت';
+      document.getElementById('prev10').textContent = fmt(share10) + ' ت';
+      document.getElementById('prevNet').textContent = fmt(net) + ' ت';
+    }
+
+    function onReelSelect() {}
+
+    function addTransaction(e) {
+      e.preventDefault();
+      const reelId = document.getElementById('txReel').value;
+      const reel = reels.find(r => r.id === reelId);
+      const meters = parseFloat(document.getElementById('txMeters').value);
+      if (!reel) return alert('قرقره انتخاب نشده');
+      if (meters > Number(reel.remaining)) {
+        if (!confirm(`متراژ برش (${meters} متر) از مانده قرقره (${reel.remaining} متر) بیشتر است. ادامه می‌دهید؟`)) return;
+      }
+
+      const buyPrice = parseFloat(document.getElementById('txBuyPrice').value);
+      const sellPrice = parseFloat(document.getElementById('txSellPrice').value);
+      const buyTotal = meters * buyPrice;
+      const sellTotal = meters * sellPrice;
+      const grossProfit = sellTotal - buyTotal;
+      const ownerShare10 = grossProfit > 0 ? grossProfit * 0.10 : 0;
+      const netProfit = grossProfit - ownerShare10;
+      const id = 'TX-' + Date.now();
+      const linkCode = document.getElementById('txLinkCode').value.trim() || ('LNK-' + (transactions.length + 101));
+
+      transactions.unshift({
+        id,
+        date: document.getElementById('txDate').value,
+        customer: document.getElementById('txCustomer').value.trim(),
+        reelId: reel.id,
+        size: reel.size,
+        meters,
+        cableStart: document.getElementById('txStart').value.trim() || '-',
+        cableEnd: document.getElementById('txEnd').value.trim() || '-',
+        buyPrice,
+        sellPrice,
+        buyTotal,
+        sellTotal,
+        grossProfit,
+        ownerShare10,
+        netProfit,
+        is10Paid: false,
+        isBuyPaid: false,
+        linkCode
+      });
+
+      reel.remaining = Math.max(0, Number(reel.remaining) - meters);
+      reel.cuts = reel.cuts ? `${reel.cuts}/${meters}` : `${meters}`;
+
+      e.target.reset();
+      document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+      updatePreview();
+      renderAll();
+      syncToSheet();
+      alert('فاکتور ثبت و از موجودی قرقره کسر شد.');
+    }
+
+    function toggleStatus(id, field) {
+      const tx = transactions.find(t => t.id === id);
+      if (tx) {
+        tx[field] = !tx[field];
+        renderAll();
+        syncToSheet();
+      }
+    }
+
+    function deleteTx(id) {
+      if (!confirm('این فاکتور حذف شود؟ (متراژ آن به قرقره برگردانده می‌شود)')) return;
+      const idx = transactions.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const tx = transactions[idx];
+      const reel = reels.find(r => r.id === tx.reelId);
+      if (reel) reel.remaining = Number(reel.remaining) + Number(tx.meters);
+      transactions.splice(idx, 1);
+      renderAll();
+      syncToSheet();
+    }
+
+    function addReel(e) {
+      e.preventDefault();
+      const size = document.getElementById('newReelSize').value;
+      const rowNum = document.getElementById('newReelRow').value.trim();
+      const initial = Number(document.getElementById('newReelInit').value);
+      const id = `${size.replace('×','x')}-${rowNum}-${Date.now().toString().slice(-3)}`;
+      reels.push({ id, size, rowNum, initial, remaining: initial, cuts: '' });
+      e.target.reset();
+      renderAll();
+      syncToSheet();
+    }
+
+    function renderAll() {
+      const month = document.getElementById('reportMonth').value;
+      const filteredTx = month ? transactions.filter(t => String(t.date).startsWith(month)) : transactions;
+
+      let net = 0, gross = 0, meters = 0, unpaid10 = 0, paid10 = 0, unpaidBuy = 0;
+      filteredTx.forEach(t => {
+        net += Number(t.netProfit);
+        gross += Number(t.grossProfit);
+        meters += Number(t.meters);
+        if (t.is10Paid) paid10 += Number(t.ownerShare10);
+        else unpaid10 += Number(t.ownerShare10);
+        if (!t.isBuyPaid) unpaidBuy += Number(t.buyTotal);
+      });
+
+      const totalStock = reels.reduce((s, r) => s + Number(r.remaining), 0);
+
+      document.getElementById('statNetProfit').textContent = fmt(net) + ' تومان';
+      document.getElementById('statGrossProfit').textContent = 'سود ناخالص: ' + fmt(gross) + ' تومان';
+      document.getElementById('statMetersSold').textContent = fmt(meters) + ' متر';
+      document.getElementById('statTxCount').textContent = fmt(filteredTx.length) + ' فاکتور در این ماه';
+      document.getElementById('statUnpaid10').textContent = fmt(unpaid10) + ' تومان';
+      document.getElementById('statPaid10').textContent = 'پرداخت‌شده: ' + fmt(paid10) + ' تومان';
+      document.getElementById('statUnpaidBuy').textContent = fmt(unpaidBuy) + ' تومان';
+      document.getElementById('statTotalStock').textContent = 'موجودی کل انبار: ' + fmt(totalStock) + ' متر';
+
+      const bySize = {};
+      reels.forEach(r => {
+        if (!bySize[r.size]) bySize[r.size] = { count: 0, total: 0 };
+        bySize[r.size].count++;
+        bySize[r.size].total += Number(r.remaining);
+      });
+      document.getElementById('stockSummaryBody').innerHTML = Object.entries(bySize)
+        .map(([size, d]) => `<tr><td><strong>${size}</strong></td><td>${fmt(d.count)} قرقره</td><td class="text-green">${fmt(d.total)} متر</td></tr>`)
+        .join('');
+
+      document.getElementById('txReel').innerHTML = reels
+        .map(r => `<option value="${r.id}">${r.size} | ردیف ${r.rowNum} | مانده: ${r.remaining} متر</option>`)
+        .join('');
+
+      document.getElementById('txTableBody').innerHTML = transactions.map(t => `
+        <tr>
+          <td><span class="badge badge-link">${t.linkCode}</span></td>
+          <td>${t.date}</td>
+          <td><strong>${t.customer}</strong></td>
+          <td>${t.size} (${t.reelId})</td>
+          <td>${fmt(t.meters)} م</td>
+          <td>از <b>${t.cableStart}</b> تا <b>${t.cableEnd}</b></td>
+          <td>${fmt(t.buyTotal)}</td>
+          <td>${fmt(t.sellTotal)}</td>
+          <td class="text-red">${fmt(t.ownerShare10)}</td>
+          <td class="text-green"><strong>${fmt(t.netProfit)}</strong></td>
+          <td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td>
+          <td><span class="badge ${t.is10Paid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','is10Paid')">${t.is10Paid ? 'زده شد ✓' : 'زده نشده'}</span></td>
+          <td><button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="13" style="text-align:center; color:var(--muted);">هنوز فاکتوری ثبت نشده است.</td></tr>';
+
+      document.getElementById('reelsTableBody').innerHTML = reels.map(r => `
+        <tr>
+          <td><code>${r.id}</code></td>
+          <td><strong>${r.size}</strong></td>
+          <td>${fmt(r.initial)} م</td>
+          <td style="color:var(--muted);">${r.cuts || '-'}</td>
+          <td class="text-green"><strong>${fmt(r.remaining)} متر</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>
