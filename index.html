@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>برق و صنعت کسری | پنل حسابداری و پیش‌فاکتور</title>
+  <title>برق و صنعت کسری | سیستم حسابداری پیشرفته</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <style>
     :root {
@@ -39,98 +39,46 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================== ساختار اصلی: سایدبار شناور + فضای کاری ================== */
-    .workspace {
-      display: flex;
-      min-height: 100vh;
-      gap: 0;
-    }
+    .workspace { display: flex; min-height: 100vh; }
     .rail {
-      width: 268px;
-      flex-shrink: 0;
+      width: 268px; flex-shrink: 0;
       background: rgba(13, 20, 36, 0.88);
       backdrop-filter: blur(18px);
       border-left: 1px solid var(--border);
       padding: 24px 16px;
-      display: flex;
-      flex-direction: column;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      z-index: 30;
+      display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; z-index: 30;
     }
     .brand-box {
-      padding: 14px;
-      border-radius: 14px;
+      padding: 14px; border-radius: 14px;
       background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(18, 28, 48, 0.9));
       border: 1px solid rgba(245, 158, 11, 0.28);
-      margin-bottom: 22px;
-      position: relative;
-      overflow: hidden;
+      margin-bottom: 22px; position: relative; overflow: hidden;
     }
     .brand-box::after {
-      content: "";
-      position: absolute;
-      top: -20px; left: -20px;
+      content: ""; position: absolute; top: -20px; left: -20px;
       width: 70px; height: 70px;
       background: radial-gradient(circle, rgba(245, 158, 11, 0.35), transparent 70%);
       pointer-events: none;
     }
     .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--amber-light);
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.7rem; font-weight: 700; color: var(--amber-light);
+      letter-spacing: 0.04em; margin-bottom: 6px;
     }
-    .brand-title {
-      font-size: 1.12rem;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.35;
-    }
-    .brand-sub {
-      font-size: 0.73rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
+    .brand-title { font-size: 1.12rem; font-weight: 900; color: #ffffff; line-height: 1.35; }
+    .brand-sub { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
 
-    .nav-label {
-      font-size: 0.68rem;
-      color: #64748b;
-      font-weight: 700;
-      padding: 0 12px 8px;
-    }
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
+    .nav-label { font-size: 0.68rem; color: #64748b; font-weight: 700; padding: 0 12px 8px; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .tab-btn {
-      width: 100%;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      text-align: right;
+      width: 100%; background: transparent; color: var(--muted);
+      border: 1px solid transparent; border-radius: 12px;
+      padding: 12px 14px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 11px; text-align: right;
     }
-    .tab-btn:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.04);
-      border-color: var(--border);
-    }
+    .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); border-color: var(--border); }
     .tab-btn.active {
       color: #0b1120;
       background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
@@ -139,270 +87,101 @@
     }
     .tab-ico { font-size: 1.05rem; line-height: 1; }
 
-    .rail-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .rail-footer { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
     .sync-pill {
-      font-size: 0.73rem;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.12);
-      color: #34d399;
+      font-size: 0.73rem; padding: 8px 12px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12); color: #34d399;
       border: 1px solid rgba(16, 185, 129, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600;
     }
-    .sync-pill.offline {
-      background: rgba(245, 158, 11, 0.12);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.28);
-    }
+    .sync-pill.offline { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.28); }
     .rail-settings-btn {
-      width: 100%;
-      background: var(--bg-card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.81rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.18s;
+      width: 100%; background: var(--bg-card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.81rem; font-weight: 600; cursor: pointer; transition: 0.18s;
     }
-    .rail-settings-btn:hover {
-      border-color: var(--amber);
-      color: var(--amber-light);
-    }
+    .rail-settings-btn:hover { border-color: var(--amber); color: var(--amber-light); }
 
-    /* ================== فضای محتوا ================== */
-    .stage {
-      flex: 1;
-      min-width: 0;
-      padding: 26px 30px 64px;
-    }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .topbar-title h1 {
-      margin: 0;
-      font-size: 1.38rem;
-      font-weight: 900;
-      letter-spacing: -0.01em;
-    }
-    .topbar-title p {
-      margin: 3px 0 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    .stage { flex: 1; min-width: 0; padding: 26px 30px 64px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    .topbar-title h1 { margin: 0; font-size: 1.38rem; font-weight: 900; letter-spacing: -0.01em; }
+    .topbar-title p { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
     .date-pill {
-      background: rgba(18, 28, 48, 0.85);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      color: var(--amber-light);
-      font-weight: 700;
+      background: rgba(18, 28, 48, 0.85); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; color: var(--amber-light); font-weight: 700;
     }
 
-    /* ================== کارت‌های KPI فوق‌حرفه‌ای ================== */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
     .kpi-card {
       background: linear-gradient(160deg, rgba(22, 34, 58, 0.92), rgba(13, 20, 36, 0.96));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      position: relative;
-      overflow: hidden;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; position: relative; overflow: hidden;
       transition: transform 0.2s, border-color 0.2s;
     }
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-    .kpi-card::before {
-      content: "";
-      position: absolute;
-      top: 0; right: 0; left: 0;
-      height: 3px;
-      background: var(--kpi-accent, var(--amber));
-      opacity: 0.9;
-    }
-    .kpi-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .kpi-icon {
-      width: 34px; height: 34px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.05);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1rem;
-    }
-    .kpi-value { font-size: 1.38rem; font-weight: 900; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    .kpi-card:hover { transform: translateY(-2px); border-color: rgba(245, 158, 11, 0.4); }
+    .kpi-card::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 3px; background: var(--kpi-accent, var(--amber)); opacity: 0.9; }
+    .kpi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .kpi-label { font-size: 0.79rem; color: var(--muted); font-weight: 600; }
+    .kpi-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .kpi-value { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
 
-    /* ================== پنل‌ها و فرم‌ها ================== */
     .panel {
-      background: rgba(18, 28, 48, 0.78);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 20px;
+      background: rgba(18, 28, 48, 0.78); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; margin-bottom: 20px;
     }
-    .panel-title {
-      margin: 0 0 18px;
-      font-size: 1.02rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #ffffff;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 13px;
-    }
-    label {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
+    .panel-title { margin: 0 0 18px; font-size: 1.02rem; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #ffffff; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 13px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     input, select, textarea {
-      width: 100%;
-      background: var(--bg-input);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.87rem;
-      outline: none;
+      width: 100%; background: var(--bg-input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.87rem; outline: none;
       transition: border-color 0.16s, box-shadow 0.16s;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 3px var(--amber-glow);
-    }
-    .num-input {
-      direction: ltr;
-      text-align: left;
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      color: var(--amber-light);
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-glow); }
+    .num-input { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--amber-light); }
 
-    /* ================== دکمه‌ها ================== */
     .btn {
       background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      color: #090f1d;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: 0.18s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      color: #090f1d; border: none; border-radius: 10px;
+      padding: 10px 18px; font-size: 0.85rem; font-weight: 800;
+      cursor: pointer; transition: 0.18s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
     .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #07101f; }
-    .btn-ghost {
-      background: rgba(255,255,255,0.04);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-weight: 600;
-    }
+    .btn-ghost { background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
     .btn-ghost:hover { border-color: var(--amber); color: var(--amber-light); transform: none; }
     .btn-danger {
-      background: rgba(244, 63, 94, 0.14);
-      color: #fb7185;
+      background: rgba(244, 63, 94, 0.14); color: #fb7185;
       border: 1px solid rgba(244, 63, 94, 0.35);
-      padding: 6px 11px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      padding: 6px 11px; font-size: 0.75rem; font-weight: 700;
     }
     .btn-danger:hover { background: rgba(244, 63, 94, 0.25); transform: none; }
     .btn-sm { padding: 6px 12px; font-size: 0.76rem; border-radius: 8px; }
 
-    /* ================== ردیف‌های فاکتور و خلاصه لحظه‌ای ================== */
-    .tx-row-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-right: 3px solid var(--amber);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-    .tx-row-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.82rem;
-      color: var(--amber-light);
-      font-weight: 800;
-    }
+    .tx-row-card { background: var(--bg-input); border: 1px solid var(--border); border-right: 3px solid var(--amber); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .tx-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.82rem; color: var(--amber-light); font-weight: 800; }
     .live-summary {
       background: linear-gradient(135deg, rgba(13,20,36,0.95), rgba(24,36,62,0.9));
-      border: 1px dashed var(--border-strong);
-      border-radius: 14px;
-      padding: 16px;
-      margin: 18px 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+      border: 1px dashed var(--border-strong); border-radius: 14px;
+      padding: 16px; margin: 18px 0;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
     }
     .live-sum-item span { display: block; font-size: 0.73rem; color: var(--muted); margin-bottom: 3px; }
     .live-sum-item strong { font-size: 0.96rem; font-weight: 800; }
 
-    /* ================== جدول‌ها ================== */
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th {
-      background: rgba(9, 15, 29, 0.9);
-      color: var(--amber-light);
-      font-weight: 700;
-      font-size: 0.76rem;
-    }
+    th { background: rgba(9, 15, 29, 0.9); color: var(--amber-light); font-weight: 700; font-size: 0.76rem; }
     tbody tr { transition: background 0.14s; }
     tbody tr:hover { background: rgba(245, 158, 11, 0.04); }
 
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-block;
-    }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-block; }
     .badge-paid { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
     .badge-unpaid { background: rgba(244,63,94,0.16); color: #fb7185; border: 1px solid rgba(244,63,94,0.35); }
     .badge-code { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); font-family: monospace; }
@@ -412,6 +191,16 @@
     .text-amber { color: #fbbf24 !important; }
     .text-rose { color: #fb7185 !important; }
     .text-cyan { color: #38bdf8 !important; }
+
+    /* ================== سوییچ نوع دریافت/پرداخت ================== */
+    .pay-type-toggle { display: flex; gap: 10px; margin-bottom: 14px; }
+    .pay-opt {
+      flex: 1; padding: 11px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--muted); font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; transition: 0.18s; text-align: center;
+    }
+    .pay-opt.active-in { background: rgba(16,185,129,0.16); border-color: #10b981; color: #34d399; }
+    .pay-opt.active-out { background: rgba(244,63,94,0.16); border-color: #f43f5e; color: #fb7185; }
 
     /* ================== تقویم مدرن شمسی ================== */
     .jdp-input-wrap { position: relative; }
@@ -426,10 +215,7 @@
       padding: 18px; width: 100%; max-width: 332px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
     }
     .jdp-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
-    .jdp-nav-btn {
-      background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
-      width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 1rem;
-    }
+    .jdp-nav-btn { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 1rem; }
     .jdp-nav-btn:hover { background: var(--amber); color: #090f1d; border-color: var(--amber); }
     .jdp-title { display: flex; gap: 6px; flex: 1; justify-content: center; }
     .jdp-title select { width: auto; padding: 5px 8px; font-size: 0.83rem; font-weight: 700; }
@@ -469,45 +255,29 @@
     .inv-totals-card { border-radius: 8px; overflow: hidden; font-size: 0.84rem; }
     .inv-totals-line { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #cbd5e1; }
     .inv-totals-line:last-child { border-bottom: none; font-size: 0.96rem; font-weight: 900; }
-    .inv-signs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px;
-      padding-top: 12px; border-top: 1px dashed #94a3b8;
-    }
+    .inv-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; padding-top: 12px; border-top: 1px dashed #94a3b8; }
     .inv-sign-box { text-align: center; font-size: 0.82rem; font-weight: 700; min-height: 92px; }
     .inv-sign-box img { max-height: 82px; max-width: 155px; object-fit: contain; display: block; margin: 6px auto 0; }
 
-    /* قالب مدرن: سرمه‌ای متالیک + طلایی/کهربایی */
     .inv-modern { border: 1.5px solid #cbd5e1; }
     .inv-modern .inv-header-wrap {
       background: linear-gradient(135deg, #0b1324 0%, #162642 60%, #1f355c 100%) !important;
-      color: #ffffff !important; padding: 20px 24px;
-      border-bottom: 4px solid #f59e0b !important;
+      color: #ffffff !important; padding: 20px 24px; border-bottom: 4px solid #f59e0b !important;
     }
     .inv-modern .inv-brand-name { color: #fbbf24 !important; }
     .inv-modern .inv-doc-badge span {
-      background: rgba(245, 158, 11, 0.18) !important;
-      border: 1px solid #f59e0b !important;
-      color: #fde68a !important;
-      padding: 6px 18px; border-radius: 999px; font-size: 1rem; display: inline-block;
+      background: rgba(245, 158, 11, 0.18) !important; border: 1px solid #f59e0b !important;
+      color: #fde68a !important; padding: 6px 18px; border-radius: 999px; font-size: 1rem; display: inline-block;
     }
     .inv-modern .inv-body { padding: 18px 24px 22px; }
-    .inv-modern .inv-party-box {
-      background: #f8fafc !important; border: 1px solid #e2e8f0 !important; border-right: 4px solid #f59e0b !important;
-    }
+    .inv-modern .inv-party-box { background: #f8fafc !important; border: 1px solid #e2e8f0 !important; border-right: 4px solid #f59e0b !important; }
     .inv-modern .inv-party-title { color: #0f172a !important; }
-    .inv-modern table th {
-      background: #0f1f38 !important; color: #ffffff !important; border-color: #1e3a5f !important;
-    }
-    .inv-modern .inv-summary-strip {
-      background: #fffbeb !important; border: 1px solid #fde68a !important; color: #78350f !important;
-    }
-    .inv-modern .inv-words-box {
-      background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important;
-    }
+    .inv-modern table th { background: #0f1f38 !important; color: #ffffff !important; border-color: #1e3a5f !important; }
+    .inv-modern .inv-summary-strip { background: #fffbeb !important; border: 1px solid #fde68a !important; color: #78350f !important; }
+    .inv-modern .inv-words-box { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
     .inv-modern .inv-totals-card { border: 1px solid #0f1f38 !important; }
     .inv-modern .inv-totals-final { background: #0f1f38 !important; color: #fbbf24 !important; }
 
-    /* قالب رسمی (کلاسیک اداری) */
     .inv-formal { border: 2px solid #0f172a; border-radius: 0; padding: 20px; }
     .inv-formal .inv-header-wrap { border-bottom: 2px solid #0f172a; padding-bottom: 12px; color: #0f172a; }
     .inv-formal .inv-party-box { border: 1px solid #0f172a; border-radius: 0; background: #ffffff; }
@@ -528,25 +298,14 @@
       .inv-doc-meta { text-align: right; }
     }
 
-    /* ================== چاپ تک‌صفحه A4 ================== */
     @media print {
       @page { size: A4 portrait; margin: 5mm; }
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        color-adjust: exact !important;
-      }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
       html, body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
-      .rail, .topbar, .no-print, #tab-dashboard, #tab-newTx, #tab-transactions, #tab-customers, #settingsModal, #jdpModal {
-        display: none !important;
-      }
+      .rail, .topbar, .no-print, #tab-dashboard, #tab-newTx, #tab-payments, #tab-transactions, #tab-customers, #settingsModal, #jdpModal { display: none !important; }
       .workspace, .stage { display: block !important; padding: 0 !important; margin: 0 !important; }
       #tab-invoice { display: block !important; }
-      .inv-paper {
-        box-shadow: none !important; max-width: 100% !important; width: 100% !important;
-        margin: 0 !important; zoom: 0.88;
-        page-break-inside: avoid !important; break-inside: avoid !important;
-      }
+      .inv-paper { box-shadow: none !important; max-width: 100% !important; width: 100% !important; margin: 0 !important; zoom: 0.88; page-break-inside: avoid !important; break-inside: avoid !important; }
       .inv-header-wrap { padding: 12px 16px !important; }
       .inv-body { padding: 12px 16px 14px !important; }
       .inv-paper th, .inv-paper td { padding: 5px 6px !important; font-size: 0.78rem !important; }
@@ -562,21 +321,22 @@
       <div class="brand-box">
         <div class="brand-badge">⚡ INDUSTRIAL ELECTRIC</div>
         <div class="brand-title">برق و صنعت کسری</div>
-        <div class="brand-sub">حسابداری و صدور پیش‌فاکتور</div>
+        <div class="brand-sub">حسابداری پیشرفته و خزانه‌داری</div>
       </div>
 
       <div class="nav-label">منوی اصلی</div>
       <nav class="nav-list">
         <button class="tab-btn active" onclick="switchTab('dashboard', this)"><span class="tab-ico">◈</span> داشبورد مالی</button>
         <button class="tab-btn" onclick="switchTab('newTx', this)"><span class="tab-ico">＋</span> ثبت فاکتور جدید</button>
+        <button class="tab-btn" onclick="switchTab('payments', this)"><span class="tab-ico">⇄</span> دریافت و پرداخت</button>
         <button class="tab-btn" onclick="switchTab('invoice', this)"><span class="tab-ico">⎙</span> پیش‌فاکتور و چاپ</button>
         <button class="tab-btn" onclick="switchTab('transactions', this)"><span class="tab-ico">☰</span> لیست فاکتورها</button>
         <button class="tab-btn" onclick="switchTab('customers', this)"><span class="tab-ico">◉</span> بانک مشتریان</button>
       </nav>
 
       <div class="rail-footer">
-        <div id="syncStatus" class="sync-pill">● در حال اتصال...</div>
-        <button class="rail-settings-btn" onclick="openSettings()">⚙ تنظیمات، مهر و شبا</button>
+        <div id="syncStatus" class="sync-pill">● آماده به کار</div>
+        <button class="rail-settings-btn" onclick="openSettings()">⚙ تنظیمات، بکاپ و خام‌سازی</button>
       </div>
     </aside>
 
@@ -585,7 +345,7 @@
       <div class="topbar">
         <div class="topbar-title">
           <h1 id="pageHeading">داشبورد مالی</h1>
-          <p id="pageSub">خلاصه سود خالص، ۱۰٪ صاحب مغازه و فروش ماهانه (ریال)</p>
+          <p id="pageSub">خلاصه سود خالص، ۱۰٪ صاحب مغازه، دریافت/پرداخت و گردش ماهانه (ریال)</p>
         </div>
         <div class="date-pill" id="topDatePill">📅 —</div>
       </div>
@@ -595,7 +355,7 @@
         <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px;">
           <div>
             <strong style="font-size:0.9rem;">فیلتر بازه زمانی (شمسی)</strong>
-            <span style="color:var(--muted); font-size:0.8rem; margin-right:8px;">محاسبه دقیق سود و تسویه آخر ماه</span>
+            <span style="color:var(--muted); font-size:0.8rem; margin-right:8px;">محاسبه دقیق سود و گردش مالی</span>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <select id="reportJMonth" style="width:135px;" onchange="renderAll()"></select>
@@ -606,39 +366,45 @@
 
         <div class="kpi-grid">
           <div class="kpi-card" style="--kpi-accent:#10b981;">
-            <div class="kpi-head">
-              <span class="kpi-label">سود خالص شما (پس از کسر ۱۰٪)</span>
-              <span class="kpi-icon">💎</span>
-            </div>
+            <div class="kpi-head"><span class="kpi-label">سود خالص شما (پس از ۱۰٪)</span><span class="kpi-icon">💎</span></div>
             <div class="kpi-value text-green" id="statNetProfit">0 ریال</div>
             <div class="kpi-sub" id="statGrossProfit">سود ناخالص: 0 ریال</div>
           </div>
 
           <div class="kpi-card" style="--kpi-accent:#38bdf8;">
-            <div class="kpi-head">
-              <span class="kpi-label">متراژ / تعداد فروخته‌شده</span>
-              <span class="kpi-icon">📦</span>
-            </div>
-            <div class="kpi-value text-cyan" id="statMetersSold">0</div>
-            <div class="kpi-sub" id="statTxCount">0 فاکتور در این بازه</div>
+            <div class="kpi-head"><span class="kpi-label">تراز نقدینگی (دریافت - پرداخت)</span><span class="kpi-icon">🏦</span></div>
+            <div class="kpi-value text-cyan" id="statCashBalance">0 ریال</div>
+            <div class="kpi-sub" id="statCashSub">دریافت: 0 | پرداخت: 0</div>
           </div>
 
           <div class="kpi-card" style="--kpi-accent:#f43f5e;">
-            <div class="kpi-head">
-              <span class="kpi-label">۱۰٪ صاحب مغازه (تسویه‌نشده)</span>
-              <span class="kpi-icon">🧾</span>
-            </div>
+            <div class="kpi-head"><span class="kpi-label">۱۰٪ صاحب مغازه (تسویه‌نشده)</span><span class="kpi-icon">🧾</span></div>
             <div class="kpi-value text-rose" id="statUnpaid10">0 ریال</div>
             <div class="kpi-sub" id="statPaid10">پرداخت‌شده: 0 ریال</div>
           </div>
 
           <div class="kpi-card" style="--kpi-accent:#f59e0b;">
-            <div class="kpi-head">
-              <span class="kpi-label">مجموع بدهی اصل خرید</span>
-              <span class="kpi-icon">⚡</span>
-            </div>
+            <div class="kpi-head"><span class="kpi-label">مجموع بدهی اصل خرید</span><span class="kpi-icon">⚡</span></div>
             <div class="kpi-value text-amber" id="statUnpaidBuy">0 ریال</div>
             <div class="kpi-sub" id="statCustomersCount">تعداد مشتریان: 0 نفر</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" style="--kpi-accent:#8b5cf6;">
+            <div class="kpi-head"><span class="kpi-label">متراژ / تعداد فروخته‌شده</span><span class="kpi-icon">📦</span></div>
+            <div class="kpi-value" id="statMetersSold">0</div>
+            <div class="kpi-sub" id="statTxCount">0 فاکتور در این بازه</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#10b981;">
+            <div class="kpi-head"><span class="kpi-label">جمع دریافتی‌های بازه</span><span class="kpi-icon">↓</span></div>
+            <div class="kpi-value text-green" id="statDashIn">0 ریال</div>
+            <div class="kpi-sub" id="statDashInCount">0 تراکنش دریافت</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#f43f5e;">
+            <div class="kpi-head"><span class="kpi-label">جمع پرداختی‌های بازه</span><span class="kpi-icon">↑</span></div>
+            <div class="kpi-value text-rose" id="statDashOut">0 ریال</div>
+            <div class="kpi-sub" id="statDashOutCount">0 تراکنش پرداخت</div>
           </div>
         </div>
       </section>
@@ -686,8 +452,125 @@
               <div class="live-sum-item"><span>سود خالص شما</span><strong id="prevNet" class="text-green">0 ریال</strong></div>
             </div>
 
-            <button type="submit" class="btn btn-emerald">✓ ثبت فاکتور + بکاپ خودکار</button>
+            <button type="submit" class="btn btn-emerald">✓ ثبت فاکتور + ذخیره خودکار</button>
           </form>
+        </div>
+      </section>
+
+      <!-- دریافت و پرداخت (عمومی و چندمنظوره) -->
+      <section id="tab-payments" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card" style="--kpi-accent:#10b981;">
+            <div class="kpi-head"><span class="kpi-label">کل دریافتی‌ها</span><span class="kpi-icon">↓</span></div>
+            <div class="kpi-value text-green" id="payTotalIn">0 ریال</div>
+            <div class="kpi-sub" id="payCountIn">0 تراکنش</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#f43f5e;">
+            <div class="kpi-head"><span class="kpi-label">کل پرداختی‌ها</span><span class="kpi-icon">↑</span></div>
+            <div class="kpi-value text-rose" id="payTotalOut">0 ریال</div>
+            <div class="kpi-sub" id="payCountOut">0 تراکنش</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#38bdf8;">
+            <div class="kpi-head"><span class="kpi-label">مانده خالص (تراز)</span><span class="kpi-icon">⚖</span></div>
+            <div class="kpi-value text-cyan" id="payNetBalance">0 ریال</div>
+            <div class="kpi-sub">دریافتی منهای پرداختی</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">⇄ ثبت دریافت یا پرداخت جدید (ریال)</h2>
+          <form id="paymentForm" onsubmit="addPayment(event)">
+            <div class="pay-type-toggle">
+              <button type="button" id="payBtnOut" class="pay-opt active-out" onclick="setPayType('out')">↑ پرداخت وجه (خروجی از حساب)</button>
+              <button type="button" id="payBtnIn" class="pay-opt" onclick="setPayType('in')">↓ دریافت وجه (ورودی به حساب)</button>
+            </div>
+            <input type="hidden" id="payType" value="out" />
+
+            <div class="form-grid" style="margin-bottom:13px;">
+              <div>
+                <label>تاریخ (شمسی)</label>
+                <div class="jdp-input-wrap" onclick="openJdp('payDate')">
+                  <input type="text" id="payDate" readonly required placeholder="انتخاب تاریخ" />
+                  <span class="jdp-icon">📅</span>
+                </div>
+              </div>
+              <div>
+                <label>نام شخص / طرف حساب (هر کسی)</label>
+                <input type="text" id="payParty" list="partiesDatalist" placeholder="مثلاً: صاحب مغازه، مشتری، باربری..." required />
+                <datalist id="partiesDatalist"></datalist>
+              </div>
+              <div>
+                <label>مبلغ (ریال)</label>
+                <input type="text" inputmode="numeric" class="num-input" id="payAmount" placeholder="0" required oninput="formatInputThousands(this)" />
+              </div>
+              <div>
+                <label>دسته‌بندی</label>
+                <select id="payCategory">
+                  <option value="تسویه خرید / کالا">تسویه خرید / کالا</option>
+                  <option value="تسویه ۱۰٪ صاحب مغازه">تسویه ۱۰٪ صاحب مغازه</option>
+                  <option value="دریافت از مشتری">دریافت از مشتری</option>
+                  <option value="هزینه جاری / اجاره">هزینه جاری / اجاره</option>
+                  <option value="حمل‌ونقل / باربری">حمل‌ونقل / باربری</option>
+                  <option value="حقوق / دستمزد">حقوق / دستمزد</option>
+                  <option value="برداشت / واریز شخصی">برداشت / واریز شخصی</option>
+                  <option value="سایر">سایر</option>
+                </select>
+              </div>
+              <div>
+                <label>روش پرداخت / دریافت</label>
+                <select id="payMethod">
+                  <option value="کارت‌به‌کارت">کارت‌به‌کارت</option>
+                  <option value="پایا / ساتنا">پایا / ساتنا</option>
+                  <option value="نقدی">نقدی</option>
+                  <option value="چک">چک</option>
+                  <option value="کارت‌خوان (پوز)">کارت‌خوان (پوز)</option>
+                </select>
+              </div>
+              <div>
+                <label>شماره پیگیری / چک / فاکتور (اختیاری)</label>
+                <input type="text" id="payRef" placeholder="مثلاً: ۱۲۳۴۵۶ یا فاکتور ۴" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <label>توضیحات (اختیاری)</label>
+              <input type="text" id="payNote" placeholder="مثلاً: بابت بخشی از حساب هفته قبل..." />
+            </div>
+
+            <button type="submit" class="btn btn-emerald">✓ ثبت در دفتر دریافت و پرداخت</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+            <h2 class="panel-title" style="margin:0;">📒 دفتر کل دریافت‌ها و پرداخت‌ها</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="payFilterType" style="width:130px;" onchange="renderPayments()">
+                <option value="">همه تراکنش‌ها</option>
+                <option value="in">فقط دریافتی‌ها</option>
+                <option value="out">فقط پرداختی‌ها</option>
+              </select>
+              <input type="text" id="paySearch" placeholder="جستجوی طرف حساب..." style="width:180px;" oninput="renderPayments()" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>نوع</th>
+                  <th>تاریخ</th>
+                  <th>طرف حساب</th>
+                  <th>دسته‌بندی</th>
+                  <th>مبلغ (ریال)</th>
+                  <th>روش</th>
+                  <th>پیگیری / مرجع</th>
+                  <th>توضیحات</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -809,21 +692,10 @@
           <h2 class="panel-title">➕ افزودن مشتری جدید</h2>
           <form id="customerForm" onsubmit="addCustomerManual(event)">
             <div class="form-grid">
-              <div>
-                <label>نام مشتری / شرکت</label>
-                <input type="text" id="custName" required placeholder="مثلاً: جناب آقای خراسانی" />
-              </div>
-              <div>
-                <label>شماره تماس (اختیاری)</label>
-                <input type="text" id="custPhone" placeholder="0912..." />
-              </div>
-              <div>
-                <label>آدرس / توضیحات (اختیاری)</label>
-                <input type="text" id="custNote" placeholder="تهران، لاله‌زار جنوبی..." />
-              </div>
-              <div style="display:flex; align-items:flex-end;">
-                <button type="submit" class="btn" style="width:100%;">ذخیره مشتری</button>
-              </div>
+              <div><label>نام مشتری / شرکت</label><input type="text" id="custName" required placeholder="مثلاً: جناب آقای خراسانی" /></div>
+              <div><label>شماره تماس (اختیاری)</label><input type="text" id="custPhone" placeholder="0912..." /></div>
+              <div><label>آدرس / توضیحات (اختیاری)</label><input type="text" id="custNote" placeholder="تهران، لاله‌زار جنوبی..." /></div>
+              <div style="display:flex; align-items:flex-end;"><button type="submit" class="btn" style="width:100%;">ذخیره مشتری</button></div>
             </div>
           </form>
         </div>
@@ -861,20 +733,14 @@
     </div>
   </div>
 
-  <!-- مودال تنظیمات -->
+  <!-- مودال تنظیمات، بکاپ و خام‌سازی -->
   <div id="settingsModal" class="hidden" style="position:fixed; inset:0; background:rgba(5,8,15,0.78); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px; z-index:99; overflow-y:auto;">
-    <div class="panel" style="max-width:540px; width:100%; max-height:92vh; overflow-y:auto; border-color:var(--border-strong);">
-      <h2 class="panel-title">⚙️ تنظیمات فروشگاه، شماره شبا، مهر و بکاپ</h2>
+    <div class="panel" style="max-width:560px; width:100%; max-height:92vh; overflow-y:auto; border-color:var(--border-strong);">
+      <h2 class="panel-title">⚙️ تنظیمات فروشگاه، بکاپ و مدیریت حافظه</h2>
 
       <div class="form-grid" style="margin-bottom:10px;">
-        <div>
-          <label>نام فروشگاه / برند</label>
-          <input type="text" id="sellerNameInput" placeholder="برق و صنعت کسری" />
-        </div>
-        <div>
-          <label>زیرتیتر فعالیت</label>
-          <input type="text" id="sellerSubInput" placeholder="تجهیزات و خدمات برق صنعتی" />
-        </div>
+        <div><label>نام فروشگاه / برند</label><input type="text" id="sellerNameInput" placeholder="برق و صنعت کسری" /></div>
+        <div><label>زیرتیتر فعالیت</label><input type="text" id="sellerSubInput" placeholder="تجهیزات و خدمات برق صنعتی" /></div>
       </div>
 
       <label>شماره تماس فروشنده</label>
@@ -890,8 +756,20 @@
       <input type="file" id="stampFileInput" accept="image/*" onchange="handleStampUpload(event)" style="margin-bottom:6px;" />
       <div id="stampPreviewBox" style="margin-bottom:12px; text-align:center;"></div>
 
-      <label>لینک Web App (Google Apps Script URL)</label>
-      <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:16px;" />
+      <label>لینک Web App گوگل شیت (اختیاری)</label>
+      <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:14px;" />
+
+      <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
+        <strong style="font-size:0.84rem; display:block; margin-bottom:10px; color:var(--amber-light);">💾 حافظه و پشتیبان‌گیری کامل</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-cyan" onclick="exportBackupJSON()">⬇ دانلود بکاپ کامل (JSON)</button>
+          <label class="btn btn-sm btn-ghost" style="margin:0; cursor:pointer;">
+            ⬆ بازیابی از بکاپ
+            <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+          </label>
+          <button type="button" class="btn btn-danger" onclick="factoryResetAllData()">🗑 خام کردن کل اطلاعات</button>
+        </div>
+      </div>
 
       <div style="display:flex; gap:10px; justify-content:flex-end;">
         <button class="btn btn-ghost" onclick="closeSettings()">بستن</button>
@@ -904,18 +782,16 @@
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbx3OenD8W-PoSmhTEH2bJtn5tWHgCMjO0b4vIJTZU7D6h3Y6kAetdhAkLl5iuF8VMW4Vg/exec';
     const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
     const PAGE_META = {
-      dashboard: ['داشبورد مالی', 'خلاصه سود خالص، ۱۰٪ صاحب مغازه و فروش ماهانه (ریال)'],
+      dashboard: ['داشبورد مالی', 'خلاصه سود خالص، ۱۰٪ صاحب مغازه، دریافت/پرداخت و گردش ماهانه (ریال)'],
       newTx: ['ثبت فاکتور جدید', 'ثبت هم‌زمان خرید از صاحب مغازه و فروش به مشتری (ریال)'],
+      payments: ['دریافت و پرداخت', 'ثبت عمومی تمام دریافتی‌ها و پرداختی‌ها برای هر طرف حساب'],
       invoice: ['پیش‌فاکتور و چاپ', 'طراحی حرفه‌ای فاکتور و خروجی PDF تک‌صفحه A4'],
       transactions: ['لیست فاکتورها', 'مدیریت وضعیت تسویه خرید و سهم ۱۰٪ صاحب مغازه'],
       customers: ['بانک مشتریان', 'افزودن، ویرایش و مشاهده سابقه فاکتورهای مشتریان']
     };
 
-    /* ================== جداکننده خودکار سه‌رقمی حین تایپ ================== */
     function toEnDigits(str) {
-      return String(str || '')
-        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      return String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
     }
     function parseNum(val) {
       const cleaned = toEnDigits(val).replace(/,/g, '').replace(/[^\d.]/g, '');
@@ -923,12 +799,9 @@
     }
     function formatWithCommas(val) {
       const s = toEnDigits(val).replace(/,/g, '').replace(/[^\d]/g, '');
-      if (!s) return '';
-      return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return s ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '';
     }
-    function formatInputThousands(el) {
-      el.value = formatWithCommas(el.value);
-    }
+    function formatInputThousands(el) { el.value = formatWithCommas(el.value); }
 
     function g2j(gy, gm, gd) {
       const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -1034,7 +907,9 @@
     function jdpPick(str) { document.getElementById(jdpTargetId).value = str; closeJdp(); if (typeof jdpCallback === 'function') jdpCallback(); }
     function jdpSelectToday() { jdpPick(getTodayJalaliStr()); }
 
+    /* ================== حافظه دائمی (خام در شروع اولیه) ================== */
     let transactions = JSON.parse(localStorage.getItem('cable_tx_v1')) || [];
+    let payments = JSON.parse(localStorage.getItem('cable_payments_v1')) || [];
     let customers = JSON.parse(localStorage.getItem('cable_customers_v1')) || [];
     let sheetUrl = localStorage.getItem('cable_sheet_url') || DEFAULT_SHEET_URL;
     let sellerName = localStorage.getItem('cable_seller_name') || 'برق و صنعت کسری';
@@ -1044,9 +919,8 @@
     let shabaNumber = localStorage.getItem('cable_shaba') || '';
     let stampDataUrl = localStorage.getItem('cable_stamp_img') || '';
 
-    /* ================== شماره‌گذاری خودکار و ترتیبی فاکتور و سند ================== */
-    let nextInvNumber = Number(localStorage.getItem('cable_next_inv_num')) || 38;
-    let nextDocNumber = Number(localStorage.getItem('cable_next_doc_num')) || 8105;
+    let nextInvNumber = Number(localStorage.getItem('cable_next_inv_num')) || 1;
+    let nextDocNumber = Number(localStorage.getItem('cable_next_doc_num')) || 1;
 
     function syncSequentialCountersFromTx() {
       let maxInv = nextInvNumber - 1;
@@ -1063,7 +937,6 @@
       }
       applyCurrentCountersToInputs();
     }
-
     function applyCurrentCountersToInputs() {
       const txCodeEl = document.getElementById('txLinkCode');
       const invNumEl = document.getElementById('invNumber');
@@ -1072,48 +945,30 @@
       if (invNumEl) invNumEl.value = String(nextInvNumber);
       if (docNumEl) docNumEl.value = String(nextDocNumber);
     }
-
     function incrementSequentialCounters(usedInvStr, usedDocStr = null) {
       const mInv = toEnDigits(usedInvStr).match(/(\d+)/);
-      if (mInv) {
-        nextInvNumber = parseInt(mInv[1], 10) + 1;
-      } else {
-        nextInvNumber += 1;
-      }
+      nextInvNumber = mInv ? (parseInt(mInv[1], 10) + 1) : (nextInvNumber + 1);
       localStorage.setItem('cable_next_inv_num', String(nextInvNumber));
-
       if (usedDocStr !== null) {
         const mDoc = toEnDigits(usedDocStr).match(/(\d+)/);
-        if (mDoc) {
-          nextDocNumber = parseInt(mDoc[1], 10) + 1;
-        } else {
-          nextDocNumber += 1;
-        }
+        nextDocNumber = mDoc ? (parseInt(mDoc[1], 10) + 1) : (nextDocNumber + 1);
         localStorage.setItem('cable_next_doc_num', String(nextDocNumber));
       }
       applyCurrentCountersToInputs();
     }
-
     function onManualInvNumberChange(val) {
       const m = toEnDigits(val).match(/(\d+)/);
-      if (m) {
-        nextInvNumber = parseInt(m[1], 10);
-        localStorage.setItem('cable_next_inv_num', String(nextInvNumber));
-      }
+      if (m) { nextInvNumber = parseInt(m[1], 10); localStorage.setItem('cable_next_inv_num', String(nextInvNumber)); }
       if (document.getElementById('txLinkCode').value !== val) document.getElementById('txLinkCode').value = val;
       if (document.getElementById('invNumber').value !== val) document.getElementById('invNumber').value = val;
     }
-
     function onManualDocNumberChange(val) {
       const m = toEnDigits(val).match(/(\d+)/);
-      if (m) {
-        nextDocNumber = parseInt(m[1], 10);
-        localStorage.setItem('cable_next_doc_num', String(nextDocNumber));
-      }
+      if (m) { nextDocNumber = parseInt(m[1], 10); localStorage.setItem('cable_next_doc_num', String(nextDocNumber)); }
     }
 
     let txDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' }];
-    let invItems = [{ desc: 'کابل ۴ در ۵۰ خودنگهدار', qty: 80, unit: 'متر', price: 7680000, disc: 0 }];
+    let invItems = [];
 
     function numberToPersianWords(num) {
       num = Math.round(Number(num) || 0);
@@ -1159,6 +1014,7 @@
       const todayJ = getTodayJalaliStr();
       document.getElementById('txDate').value = todayJ;
       document.getElementById('invDate').value = todayJ;
+      document.getElementById('payDate').value = todayJ;
       document.getElementById('topDatePill').textContent = '📅 ' + todayJ;
       syncSequentialCountersFromTx();
       initReportFilter();
@@ -1179,16 +1035,93 @@
         document.getElementById('pageSub').textContent = PAGE_META[id][1];
       }
       if (id === 'invoice') { renderInvItemsEditor(); renderInvoicePreview(); }
+      if (id === 'payments') renderPayments();
     }
 
-    function addTxItemRow() {
-      txDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' });
-      renderTxDraftItems(); updatePreview();
+    /* ================== بخش دریافت و پرداخت (عمومی) ================== */
+    function setPayType(type) {
+      document.getElementById('payType').value = type;
+      document.getElementById('payBtnIn').className = 'pay-opt' + (type === 'in' ? ' active-in' : '');
+      document.getElementById('payBtnOut').className = 'pay-opt' + (type === 'out' ? ' active-out' : '');
     }
-    function removeTxItemRow(idx) {
-      if (txDraftItems.length <= 1) return;
-      txDraftItems.splice(idx, 1); renderTxDraftItems(); updatePreview();
+
+    function addPayment(e) {
+      e.preventDefault();
+      const type = document.getElementById('payType').value;
+      const date = document.getElementById('payDate').value.trim() || getTodayJalaliStr();
+      const party = document.getElementById('payParty').value.trim();
+      const amount = parseNum(document.getElementById('payAmount').value);
+      const category = document.getElementById('payCategory').value;
+      const method = document.getElementById('payMethod').value;
+      const ref = document.getElementById('payRef').value.trim();
+      const note = document.getElementById('payNote').value.trim();
+
+      if (!party || amount <= 0) return alert('لطفاً نام طرف حساب و مبلغ معتبر را وارد کنید.');
+
+      payments.unshift({
+        id: 'PAY-' + Date.now(), type, date, party, amount, category, method, ref, note
+      });
+
+      e.target.reset();
+      document.getElementById('payDate').value = getTodayJalaliStr();
+      setPayType(type);
+      saveLocal();
+      renderAll();
+      syncToSheet();
     }
+
+    function deletePayment(id) {
+      if (!confirm('این تراکنش دریافت/پرداخت حذف شود؟')) return;
+      payments = payments.filter(p => p.id !== id);
+      saveLocal();
+      renderAll();
+      syncToSheet();
+    }
+
+    function renderPayments() {
+      const fType = document.getElementById('payFilterType').value;
+      const search = (document.getElementById('paySearch').value || '').trim().toLowerCase();
+
+      let totalIn = 0, totalOut = 0, cntIn = 0, cntOut = 0;
+      payments.forEach(p => {
+        if (p.type === 'in') { totalIn += Number(p.amount); cntIn++; }
+        else { totalOut += Number(p.amount); cntOut++; }
+      });
+
+      document.getElementById('payTotalIn').textContent = fmt(totalIn) + ' ریال';
+      document.getElementById('payCountIn').textContent = fmt(cntIn) + ' تراکنش';
+      document.getElementById('payTotalOut').textContent = fmt(totalOut) + ' ریال';
+      document.getElementById('payCountOut').textContent = fmt(cntOut) + ' تراکنش';
+      document.getElementById('payNetBalance').textContent = fmt(totalIn - totalOut) + ' ریال';
+
+      const partySet = new Set(customers.map(c => c.name));
+      payments.forEach(p => { if (p.party) partySet.add(p.party); });
+      document.getElementById('partiesDatalist').innerHTML = Array.from(partySet).map(n => `<option value="${n}"></option>`).join('');
+
+      const list = payments.filter(p => {
+        if (fType && p.type !== fType) return false;
+        if (search && !(p.party || '').toLowerCase().includes(search) && !(p.category || '').toLowerCase().includes(search) && !(p.note || '').toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      document.getElementById('paymentsTableBody').innerHTML = list.map(p => `
+        <tr>
+          <td><span class="badge ${p.type === 'in' ? 'badge-paid' : 'badge-unpaid'}">${p.type === 'in' ? '↓ دریافت' : '↑ پرداخت'}</span></td>
+          <td><strong>${toJalaliDisplay(p.date)}</strong></td>
+          <td><strong>${p.party}</strong></td>
+          <td>${p.category || '-'}</td>
+          <td class="${p.type === 'in' ? 'text-green' : 'text-rose'}"><strong>${fmt(p.amount)}</strong></td>
+          <td>${p.method || '-'}</td>
+          <td>${p.ref || '-'}</td>
+          <td style="color:var(--muted); max-width:180px; overflow:hidden; text-overflow:ellipsis;" title="${p.note || ''}">${p.note || '-'}</td>
+          <td><button class="btn btn-danger" onclick="deletePayment('${p.id}')">حذف</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--muted);">هنوز دریافت یا پرداختی ثبت نشده است.</td></tr>';
+    }
+
+    /* ================== بخش فاکتور جدید ================== */
+    function addTxItemRow() { txDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' }); renderTxDraftItems(); updatePreview(); }
+    function removeTxItemRow(idx) { if (txDraftItems.length <= 1) return; txDraftItems.splice(idx, 1); renderTxDraftItems(); updatePreview(); }
     function updateTxDraft(idx, field, val) {
       if (field === 'buyPrice' || field === 'sellPrice') txDraftItems[idx][field] = formatWithCommas(val);
       else txDraftItems[idx][field] = val;
@@ -1211,7 +1144,6 @@
         </div>
       `).join('');
     }
-
     function updatePreview() {
       let buyTotal = 0, sellTotal = 0;
       txDraftItems.forEach(it => {
@@ -1226,7 +1158,6 @@
       document.getElementById('prev10').textContent = fmt(share10) + ' ریال';
       document.getElementById('prevNet').textContent = fmt(net) + ' ریال';
     }
-
     function addTransaction(e) {
       e.preventDefault();
       const customer = document.getElementById('txCustomer').value.trim();
@@ -1247,8 +1178,7 @@
       transactions.unshift({
         id: 'TX-' + Date.now(), date: jDate, customer, note, items, size: summarySize, meters: totalMeters,
         buyTotal, sellTotal, grossProfit, ownerShare10, netProfit,
-        is10Paid: false, isBuyPaid: false,
-        linkCode: usedCode
+        is10Paid: false, isBuyPaid: false, linkCode: usedCode
       });
 
       txDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' }];
@@ -1256,7 +1186,7 @@
       document.getElementById('txDate').value = getTodayJalaliStr();
       incrementSequentialCounters(usedCode);
       renderTxDraftItems(); updatePreview(); renderAll(); renderInvoicePreview(); syncToSheet();
-      alert(`فاکتور شماره ${usedCode} ثبت شد و شماره بعدی (${nextInvNumber}) آماده شد.`);
+      alert(`فاکتور شماره ${usedCode} ثبت شد و شماره بعدی (${nextInvNumber}) آماده است.`);
     }
 
     function convertPreInvoiceToInvoice() {
@@ -1291,29 +1221,27 @@
         is10Paid: false, isBuyPaid: false, linkCode: usedInvCode
       });
 
-      // پیش‌نمایش فعلی با شماره ثبت‌شده رندر شود، و شمارنده برای فاکتور بعدی +1 شود
       renderInvoicePreview();
       incrementSequentialCounters(usedInvCode, usedDocCode);
       renderAll(); syncToSheet();
-      alert(`فاکتور شماره ${usedInvCode} ذخیره شد! شماره بعدی (${nextInvNumber}) برای فاکتور جدید آماده است.`);
+      alert(`فاکتور شماره ${usedInvCode} ذخیره شد! شماره بعدی (${nextInvNumber}) آماده است.`);
     }
 
     function openTxInInvoice(id) {
-      const tx = transactions.find(t => t.id === id);
-      if (!tx) return;
+      const tx = transactions.find(t => t.id === id); if (!tx) return;
       document.getElementById('invType').value = 'فاکتور فروش';
       document.getElementById('invCustomer').value = tx.customer;
       document.getElementById('invNumber').value = tx.linkCode;
       document.getElementById('invNote').value = tx.note || '';
       document.getElementById('invDate').value = toJalaliDisplay(tx.date);
       onInvCustomerChange();
-
       invItems = (tx.items && tx.items.length > 0)
         ? tx.items.map(it => ({ desc: `${it.size}`, qty: Number(it.meters) || 0, unit: it.unit || 'متر', price: Number(it.sellPrice) || 0, disc: 0 }))
         : [{ desc: `کابل ${tx.size}`, qty: Number(tx.meters) || 0, unit: 'متر', price: Number(tx.sellPrice) || 0, disc: 0 }];
-      switchTab('invoice', document.querySelectorAll('.tab-btn')[2]);
+      switchTab('invoice', document.querySelectorAll('.tab-btn')[3]);
     }
 
+    /* ================== تنظیمات، بکاپ JSON و خام‌سازی ================== */
     function openSettings() {
       document.getElementById('sheetUrlInput').value = sheetUrl;
       document.getElementById('sellerNameInput').value = sellerName;
@@ -1338,7 +1266,7 @@
         : `<span style="font-size:0.78rem; color:var(--muted);">هنوز مهری آپلود نشده است.</span>`;
     }
     function saveSettings() {
-      sheetUrl = document.getElementById('sheetUrlInput').value.trim() || DEFAULT_SHEET_URL;
+      sheetUrl = document.getElementById('sheetUrlInput').value.trim();
       sellerName = document.getElementById('sellerNameInput').value.trim() || 'برق و صنعت کسری';
       sellerSub = document.getElementById('sellerSubInput').value.trim() || 'تجهیزات و خدمات برق صنعتی';
       sellerPhone = document.getElementById('sellerPhoneInput').value.trim();
@@ -1353,6 +1281,63 @@
       closeSettings(); renderInvoicePreview(); if (sheetUrl) syncToSheet();
     }
 
+    function exportBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        transactions, payments, customers,
+        nextInvNumber, nextDocNumber,
+        sellerName, sellerSub, sellerPhone, sellerAddr, shabaNumber
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kasra-accounting-backup-${getTodayJalaliStr().replace(/\//g,'-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (Array.isArray(data.transactions)) transactions = data.transactions;
+          if (Array.isArray(data.payments)) payments = data.payments;
+          if (Array.isArray(data.customers)) customers = data.customers;
+          if (data.nextInvNumber) { nextInvNumber = Number(data.nextInvNumber); localStorage.setItem('cable_next_inv_num', String(nextInvNumber)); }
+          if (data.nextDocNumber) { nextDocNumber = Number(data.nextDocNumber); localStorage.setItem('cable_next_doc_num', String(nextDocNumber)); }
+          saveLocal();
+          applyCurrentCountersToInputs();
+          renderAll(); renderInvoicePreview();
+          alert('بکاپ با موفقیت بازیابی شد!');
+        } catch (err) {
+          alert('فایل بکاپ نامعتبر است.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function factoryResetAllData() {
+      if (!confirm('آیا مطمئن هستید که می‌خواهید کل فاکتورها، دریافت/پرداخت‌ها و مشتریان پاک شوند و سیستم کاملاً خام شود؟')) return;
+      transactions = [];
+      payments = [];
+      customers = [];
+      invItems = [];
+      nextInvNumber = 1;
+      nextDocNumber = 1;
+      localStorage.setItem('cable_next_inv_num', '1');
+      localStorage.setItem('cable_next_doc_num', '1');
+      saveLocal();
+      applyCurrentCountersToInputs();
+      renderInvItemsEditor();
+      renderInvoicePreview();
+      renderAll();
+      closeSettings();
+      alert('کل اطلاعات با موفقیت خام شد و سیستم از شماره ۱ آماده است.');
+    }
+
     function updateStatus(msg, online) {
       const el = document.getElementById('syncStatus');
       el.textContent = msg; el.className = 'sync-pill' + (online ? '' : ' offline');
@@ -1362,28 +1347,35 @@
         updateStatus('● در حال دریافت...', true);
         const res = await fetch(sheetUrl); const data = await res.json();
         if (data.status === 'ok') {
-          if (data.transactions) {
+          if (Array.isArray(data.transactions)) {
             transactions = data.transactions;
             transactions.forEach(t => ensureCustomerSaved(t.customer));
             syncSequentialCountersFromTx();
           }
+          if (Array.isArray(data.payments)) payments = data.payments;
           saveLocal(); updateStatus('● متصل به گوگل شیت', true);
         }
-      } catch (e) { updateStatus('● ذخیره محلی فعال', false); }
+      } catch (e) { updateStatus('● حافظه محلی فعال', false); }
       renderAll(); renderInvoicePreview();
     }
     async function syncToSheet() {
       saveLocal(); if (!sheetUrl) return;
       try {
         updateStatus('● در حال بکاپ...', true);
-        await fetch(sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'syncAll', reels: [], transactions }) });
-        updateStatus('● بکاپ ذخیره شد', true);
-      } catch (e) { updateStatus('● خطا در بکاپ آنلاین', false); }
+        await fetch(sheetUrl, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'syncAll', reels: [], transactions, payments })
+        });
+        updateStatus('● ذخیره و بکاپ شد', true);
+      } catch (e) { updateStatus('● حافظه محلی فعال', false); }
     }
     function saveLocal() {
       localStorage.setItem('cable_tx_v1', JSON.stringify(transactions));
+      localStorage.setItem('cable_payments_v1', JSON.stringify(payments));
       localStorage.setItem('cable_customers_v1', JSON.stringify(customers));
     }
+
     function ensureCustomerSaved(name, phone = '', note = '') {
       const clean = (name || '').trim(); if (!clean) return;
       const existing = customers.find(c => c.name === clean);
@@ -1534,18 +1526,21 @@
     }
 
     function toggleStatus(id, field) { const tx = transactions.find(t => t.id === id); if (tx) { tx[field] = !tx[field]; renderAll(); syncToSheet(); } }
-    function deleteTx(id) { if (!confirm('این فاکتور حذف شود؟')) return; const idx = transactions.findIndex(t => t.id === id); if (idx === -1) return; transactions.splice(idx, 1); renderAll(); syncToSheet(); }
+    function deleteTx(id) { if (!confirm('این فاکتور حذف شود؟')) return; transactions = transactions.filter(t => t.id !== id); renderAll(); syncToSheet(); }
 
     function renderAll() {
       const fYear = document.getElementById('reportJYear').value;
       const fMonth = document.getElementById('reportJMonth').value;
-      const filteredTx = transactions.filter(t => {
-        const jd = toJalaliDisplay(t.date);
+      const inRange = (dateStr) => {
+        const jd = toJalaliDisplay(dateStr);
         const [jy, jm] = jd.split('/');
         if (fYear && jy !== fYear) return false;
         if (fMonth && jm !== fMonth) return false;
         return true;
-      });
+      };
+
+      const filteredTx = transactions.filter(t => inRange(t.date));
+      const filteredPay = payments.filter(p => inRange(p.date));
 
       let net = 0, gross = 0, meters = 0, unpaid10 = 0, paid10 = 0, unpaidBuy = 0;
       filteredTx.forEach(t => {
@@ -1554,14 +1549,26 @@
         if (!t.isBuyPaid) unpaidBuy += Number(t.buyTotal);
       });
 
+      let pIn = 0, pOut = 0, pInCnt = 0, pOutCnt = 0;
+      filteredPay.forEach(p => {
+        if (p.type === 'in') { pIn += Number(p.amount); pInCnt++; }
+        else { pOut += Number(p.amount); pOutCnt++; }
+      });
+
       document.getElementById('statNetProfit').textContent = fmt(net) + ' ریال';
       document.getElementById('statGrossProfit').textContent = 'سود ناخالص: ' + fmt(gross) + ' ریال';
+      document.getElementById('statCashBalance').textContent = fmt(pIn - pOut) + ' ریال';
+      document.getElementById('statCashSub').textContent = `دریافت: ${fmt(pIn)} | پرداخت: ${fmt(pOut)}`;
       document.getElementById('statMetersSold').textContent = fmt(meters);
       document.getElementById('statTxCount').textContent = fmt(filteredTx.length) + ' فاکتور در این بازه';
       document.getElementById('statUnpaid10').textContent = fmt(unpaid10) + ' ریال';
       document.getElementById('statPaid10').textContent = 'پرداخت‌شده: ' + fmt(paid10) + ' ریال';
       document.getElementById('statUnpaidBuy').textContent = fmt(unpaidBuy) + ' ریال';
       document.getElementById('statCustomersCount').textContent = 'تعداد مشتریان: ' + fmt(customers.length) + ' نفر';
+      document.getElementById('statDashIn').textContent = fmt(pIn) + ' ریال';
+      document.getElementById('statDashInCount').textContent = fmt(pInCnt) + ' تراکنش دریافت';
+      document.getElementById('statDashOut').textContent = fmt(pOut) + ' ریال';
+      document.getElementById('statDashOutCount').textContent = fmt(pOutCnt) + ' تراکنش پرداخت';
 
       document.getElementById('customersDatalist').innerHTML = customers.map(c => `<option value="${c.name}"></option>`).join('');
       document.getElementById('customersTableBody').innerHTML = customers.map(c => {
@@ -1586,6 +1593,8 @@
           <td><button class="btn btn-sm btn-ghost" onclick="openTxInInvoice('${t.id}')">🖨️ چاپ</button> <button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button></td>
         </tr>
       `).join('') || '<tr><td colspan="13" style="text-align:center; color:var(--muted);">هنوز فاکتوری ثبت نشده است.</td></tr>';
+
+      renderPayments();
     }
 
     init();
