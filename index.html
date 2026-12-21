@@ -12,12 +12,12 @@
       --bg-card: #121c30;
       --bg-input: #090f1d;
       --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(245, 158, 11, 0.35);
+      --border-strong: rgba(56, 189, 248, 0.35);
       --text: #f1f5f9;
       --muted: #8b9bb4;
-      --amber: #f59e0b;
-      --amber-light: #fbbf24;
-      --amber-glow: rgba(245, 158, 11, 0.16);
+      --navy: #0f1f38;
+      --navy-mid: #162642;
+      --navy-light: #1e3a5f;
       --cyan: #38bdf8;
       --emerald: #10b981;
       --rose: #f43f5e;
@@ -30,8 +30,8 @@
       color: var(--text);
       background-color: var(--bg-void);
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.08) 0%, transparent 38%),
-        radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 12% 10%, rgba(30, 58, 95, 0.22) 0%, transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
         linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
@@ -51,19 +51,13 @@
     }
     .brand-box {
       padding: 14px; border-radius: 14px;
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(18, 28, 48, 0.9));
-      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: linear-gradient(145deg, rgba(22, 38, 66, 0.95), rgba(15, 31, 56, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.28);
       margin-bottom: 22px; position: relative; overflow: hidden;
-    }
-    .brand-box::after {
-      content: ""; position: absolute; top: -20px; left: -20px;
-      width: 70px; height: 70px;
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.35), transparent 70%);
-      pointer-events: none;
     }
     .brand-badge {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 0.7rem; font-weight: 700; color: var(--amber-light);
+      font-size: 0.7rem; font-weight: 700; color: #93c5fd;
       letter-spacing: 0.04em; margin-bottom: 6px;
     }
     .brand-title { font-size: 1.12rem; font-weight: 900; color: #ffffff; line-height: 1.35; }
@@ -80,9 +74,10 @@
     }
     .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); border-color: var(--border); }
     .tab-btn.active {
-      color: #0b1120;
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
+      color: #ffffff;
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f1f38 100%);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 24px rgba(15, 31, 56, 0.45);
       font-weight: 800;
     }
     .tab-ico { font-size: 1.05rem; line-height: 1; }
@@ -94,13 +89,13 @@
       border: 1px solid rgba(16, 185, 129, 0.25);
       display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600;
     }
-    .sync-pill.offline { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.28); }
+    .sync-pill.offline { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.28); }
     .rail-settings-btn {
       width: 100%; background: var(--bg-card); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; font-size: 0.81rem; font-weight: 600; cursor: pointer; transition: 0.18s;
     }
-    .rail-settings-btn:hover { border-color: var(--amber); color: var(--amber-light); }
+    .rail-settings-btn:hover { border-color: var(--cyan); color: #7dd3fc; }
 
     .stage { flex: 1; min-width: 0; padding: 26px 30px 64px; }
     .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
@@ -108,7 +103,7 @@
     .topbar-title p { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
     .date-pill {
       background: rgba(18, 28, 48, 0.85); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; color: var(--amber-light); font-weight: 700;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; color: #93c5fd; font-weight: 700;
     }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
@@ -118,8 +113,8 @@
       padding: 20px; position: relative; overflow: hidden;
       transition: transform 0.2s, border-color 0.2s;
     }
-    .kpi-card:hover { transform: translateY(-2px); border-color: rgba(245, 158, 11, 0.4); }
-    .kpi-card::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 3px; background: var(--kpi-accent, var(--amber)); opacity: 0.9; }
+    .kpi-card:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.4); }
+    .kpi-card::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 3px; background: var(--kpi-accent, var(--cyan)); opacity: 0.9; }
     .kpi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .kpi-label { font-size: 0.79rem; color: var(--muted); font-weight: 600; }
     .kpi-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
@@ -127,8 +122,8 @@
     .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
 
     .owner-card {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(18, 28, 48, 0.92));
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: linear-gradient(135deg, rgba(22, 38, 66, 0.85), rgba(13, 20, 36, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 20px;
@@ -163,8 +158,8 @@
       transition: border-color 0.16s, box-shadow 0.16s;
     }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--emerald); cursor: pointer; }
-    input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-glow); }
-    .num-input { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--amber-light); }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
+    .num-input { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 700; color: #93c5fd; }
 
     .check-row {
       display: flex; align-items: center; gap: 10px;
@@ -178,17 +173,17 @@
     .check-row span { font-size: 0.85rem; font-weight: 700; color: #34d399; }
 
     .btn {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      color: #090f1d; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f1f38 100%);
+      color: #ffffff; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 10px;
       padding: 10px 18px; font-size: 0.85rem; font-weight: 800;
       cursor: pointer; transition: 0.18s;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
-    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-    .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #07101f; }
+    .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; }
+    .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #07101f; border: none; }
     .btn-ghost { background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
-    .btn-ghost:hover { border-color: var(--amber); color: var(--amber-light); transform: none; }
+    .btn-ghost:hover { border-color: var(--cyan); color: #93c5fd; transform: none; }
     .btn-danger {
       background: rgba(244, 63, 94, 0.14); color: #fb7185;
       border: 1px solid rgba(244, 63, 94, 0.35);
@@ -197,8 +192,8 @@
     .btn-danger:hover { background: rgba(244, 63, 94, 0.25); transform: none; }
     .btn-sm { padding: 6px 12px; font-size: 0.76rem; border-radius: 8px; }
 
-    .tx-row-card { background: var(--bg-input); border: 1px solid var(--border); border-right: 3px solid var(--amber); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
-    .tx-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.82rem; color: var(--amber-light); font-weight: 800; }
+    .tx-row-card { background: var(--bg-input); border: 1px solid var(--border); border-right: 3px solid var(--navy-light); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .tx-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.82rem; color: #93c5fd; font-weight: 800; }
     .live-summary {
       background: linear-gradient(135deg, rgba(13,20,36,0.95), rgba(24,36,62,0.9));
       border: 1px dashed var(--border-strong); border-radius: 14px;
@@ -211,9 +206,9 @@
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { background: rgba(9, 15, 29, 0.9); color: var(--amber-light); font-weight: 700; font-size: 0.76rem; }
+    th { background: rgba(9, 15, 29, 0.9); color: #93c5fd; font-weight: 700; font-size: 0.76rem; }
     tbody tr { transition: background 0.14s; }
-    tbody tr:hover { background: rgba(245, 158, 11, 0.04); }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
 
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-block; }
     .badge-paid { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
@@ -222,7 +217,7 @@
 
     .hidden { display: none !important; }
     .text-green { color: #34d399 !important; }
-    .text-amber { color: #fbbf24 !important; }
+    .text-blue { color: #93c5fd !important; }
     .text-rose { color: #fb7185 !important; }
     .text-cyan { color: #38bdf8 !important; }
 
@@ -236,7 +231,7 @@
     .pay-opt.active-out { background: rgba(244,63,94,0.16); border-color: #f43f5e; color: #fb7185; }
 
     .jdp-input-wrap { position: relative; }
-    .jdp-input-wrap input { cursor: pointer; padding-left: 34px; font-weight: 700; color: var(--amber-light); }
+    .jdp-input-wrap input { cursor: pointer; padding-left: 34px; font-weight: 700; color: #93c5fd; }
     .jdp-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 0.95rem; }
     .jdp-overlay {
       position: fixed; inset: 0; background: rgba(5, 8, 15, 0.72); backdrop-filter: blur(6px);
@@ -248,7 +243,7 @@
     }
     .jdp-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
     .jdp-nav-btn { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 1rem; }
-    .jdp-nav-btn:hover { background: var(--amber); color: #090f1d; border-color: var(--amber); }
+    .jdp-nav-btn:hover { background: var(--navy-light); color: #ffffff; border-color: var(--cyan); }
     .jdp-title { display: flex; gap: 6px; flex: 1; justify-content: center; }
     .jdp-title select { width: auto; padding: 5px 8px; font-size: 0.83rem; font-weight: 700; }
     .jdp-weekdays, .jdp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
@@ -258,12 +253,12 @@
       border-radius: 10px; font-size: 0.85rem; cursor: pointer;
       background: var(--bg-input); border: 1px solid transparent; transition: 0.14s;
     }
-    .jdp-day:hover { border-color: var(--amber); color: var(--amber-light); }
+    .jdp-day:hover { border-color: var(--cyan); color: #93c5fd; }
     .jdp-day.today { border-color: var(--emerald); color: #34d399; font-weight: 800; }
-    .jdp-day.selected { background: var(--amber); color: #090f1d; font-weight: 900; }
+    .jdp-day.selected { background: var(--navy-light); color: #ffffff; font-weight: 900; border-color: var(--cyan); }
     .jdp-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
 
-    /* ================== قالب پیش‌فاکتور و فاکتور منطبق با PDF نمونه ================== */
+    /* ================== قالب پیش‌فاکتور و فاکتور فقط سرمه‌ای (ریال) ================== */
     .inv-paper {
       background: #ffffff;
       color: #0f172a;
@@ -277,13 +272,13 @@
     .inv-paper table { color: #0f172a; width: 100%; border-collapse: collapse; }
     .inv-paper th, .inv-paper td { border: 1px solid #cbd5e1; padding: 9px 10px; white-space: normal; font-size: 0.84rem; }
     .inv-top-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 12px; align-items: center; }
-    .inv-brand-name { font-size: 1.32rem; font-weight: 900; color: #fbbf24; }
-    .inv-brand-sub { font-size: 0.79rem; color: #e2e8f0; margin-top: 3px; }
+    .inv-brand-name { font-size: 1.32rem; font-weight: 900; color: #ffffff; }
+    .inv-brand-sub { font-size: 0.79rem; color: #cbd5e1; margin-top: 3px; }
     .inv-doc-badge { text-align: center; font-weight: 800; }
     .inv-doc-badge span {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1.5px solid #f59e0b;
-      color: #fde68a;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid #93c5fd;
+      color: #ffffff;
       padding: 6px 20px;
       border-radius: 999px;
       font-size: 1.02rem;
@@ -291,17 +286,17 @@
     }
     .inv-doc-meta { text-align: left; font-size: 0.81rem; line-height: 1.85; color: #f8fafc; }
     .inv-modern .inv-header-wrap {
-      background: linear-gradient(135deg, #0b1324 0%, #162642 60%, #1f355c 100%) !important;
+      background: linear-gradient(135deg, #0b1324 0%, #0f1f38 55%, #1e3a5f 100%) !important;
       color: #ffffff !important;
       padding: 20px 24px;
-      border-bottom: 4px solid #f59e0b !important;
+      border-bottom: 4px solid #1e3a5f !important;
     }
     .inv-modern .inv-body { padding: 18px 22px 24px; }
     .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
     .inv-party-box {
       background: #f8fafc !important;
-      border: 1px solid #e2e8f0 !important;
-      border-right: 4px solid #f59e0b !important;
+      border: 1px solid #cbd5e1 !important;
+      border-right: 4px solid #0f1f38 !important;
       border-radius: 8px;
       padding: 11px 14px;
       font-size: 0.82rem;
@@ -312,9 +307,9 @@
       font-weight: 800;
       font-size: 0.84rem;
       margin-bottom: 5px;
-      border-bottom: 1px solid rgba(100,116,139,0.28);
+      border-bottom: 1px solid rgba(15, 31, 56, 0.2);
       padding-bottom: 4px;
-      color: #0f172a;
+      color: #0f1f38;
     }
     .inv-modern table th {
       background: #0f1f38 !important;
@@ -332,9 +327,9 @@
       font-weight: 600;
       margin-top: 12px;
       border-radius: 6px;
-      background: #fffbeb !important;
-      border: 1px solid #fde68a !important;
-      color: #78350f !important;
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f1f38 !important;
     }
     .inv-bottom-grid {
       display: grid;
@@ -369,7 +364,7 @@
     .inv-totals-line:last-child { border-bottom: none; font-size: 0.96rem; font-weight: 900; }
     .inv-totals-final {
       background: #0f1f38 !important;
-      color: #fbbf24 !important;
+      color: #ffffff !important;
     }
     .inv-signs {
       display: grid;
@@ -389,17 +384,17 @@
     .inv-sign-box img { max-height: 82px; max-width: 155px; object-fit: contain; display: block; margin: 6px auto 0; }
 
     /* قالب رسمی (کلاسیک اداری) */
-    .inv-formal { border: 2px solid #0f172a; border-radius: 0; padding: 20px; }
-    .inv-formal .inv-header-wrap { border-bottom: 2px solid #0f172a; padding-bottom: 12px; color: #0f172a; background: none !important; }
-    .inv-formal .inv-brand-name, .inv-formal .inv-brand-sub, .inv-formal .inv-doc-meta { color: #0f172a !important; }
-    .inv-formal .inv-doc-badge span { color: #0f172a !important; border-color: #0f172a !important; background: none !important; }
-    .inv-formal .inv-party-box { border: 1px solid #0f172a !important; border-radius: 0; background: #ffffff !important; border-right: 1px solid #0f172a !important; }
-    .inv-formal table th, .inv-formal table td { border: 1px solid #0f172a; }
-    .inv-formal table th { background: #e2e8f0 !important; color: #0f172a !important; }
-    .inv-formal .inv-summary-strip { border: 1px solid #0f172a !important; border-radius: 0; background: #f8fafc !important; color: #0f172a !important; }
-    .inv-formal .inv-words-box { border: 1px solid #0f172a !important; border-radius: 0; background: #ffffff !important; }
-    .inv-formal .inv-totals-card { border: 1.5px solid #0f172a !important; border-radius: 0; }
-    .inv-formal .inv-totals-final { background: #e2e8f0 !important; color: #0f172a !important; }
+    .inv-formal { border: 2px solid #0f1f38; border-radius: 0; padding: 20px; }
+    .inv-formal .inv-header-wrap { border-bottom: 2px solid #0f1f38; padding-bottom: 12px; color: #0f172a; background: none !important; }
+    .inv-formal .inv-brand-name, .inv-formal .inv-brand-sub, .inv-formal .inv-doc-meta { color: #0f1f38 !important; }
+    .inv-formal .inv-doc-badge span { color: #0f1f38 !important; border-color: #0f1f38 !important; background: none !important; }
+    .inv-formal .inv-party-box { border: 1px solid #0f1f38 !important; border-radius: 0; background: #ffffff !important; border-right: 1px solid #0f1f38 !important; }
+    .inv-formal table th, .inv-formal table td { border: 1px solid #0f1f38; }
+    .inv-formal table th { background: #e2e8f0 !important; color: #0f1f38 !important; }
+    .inv-formal .inv-summary-strip { border: 1px solid #0f1f38 !important; border-radius: 0; background: #f8fafc !important; color: #0f1f38 !important; }
+    .inv-formal .inv-words-box { border: 1px solid #0f1f38 !important; border-radius: 0; background: #ffffff !important; }
+    .inv-formal .inv-totals-card { border: 1.5px solid #0f1f38 !important; border-radius: 0; }
+    .inv-formal .inv-totals-final { background: #e2e8f0 !important; color: #0f1f38 !important; }
 
     @media (max-width: 860px) {
       .workspace { flex-direction: column; }
@@ -508,16 +503,16 @@
         <div class="owner-card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-              <strong style="font-size:1rem; color:var(--amber-light);">🤝 حساب صاحب مغازه / صاحب کار: <span id="repOwnerName">علی</span></strong>
+              <strong style="font-size:1rem; color:#93c5fd;">🤝 حساب صاحب مغازه / صاحب کار: <span id="repOwnerName">علی</span></strong>
               <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">هر پرداختی که به حساب این شخص ثبت کنید، خودکار از بدهی او کم می‌شود.</div>
             </div>
             <button type="button" class="btn btn-sm" onclick="quickPayToParty(ownerName, 'out', 'تسویه خرید / کالا')">↑ ثبت پرداخت به <span id="repOwnerBtnName">علی</span></button>
           </div>
           <div class="owner-stats">
-            <div class="owner-stat-box"><span>جمع کل خرید از صاحب کار</span><strong id="ownerTotalBuy" class="text-amber">0 ریال</strong></div>
+            <div class="owner-stat-box"><span>جمع کل خرید از صاحب کار</span><strong id="ownerTotalBuy" class="text-blue">0 ریال</strong></div>
             <div class="owner-stat-box"><span>۱۰٪ های پرداخت‌نشده</span><strong id="ownerUnpaid10" class="text-rose">0 ریال</strong></div>
             <div class="owner-stat-box"><span>جمع پرداختی‌های شما به او</span><strong id="ownerTotalPaid" class="text-green">0 ریال</strong></div>
-            <div class="owner-stat-box" style="border-color:rgba(245,158,11,0.45);"><span>مانده بدهی فعلی به او</span><strong id="ownerBalanceDue" class="text-cyan">0 ریال</strong></div>
+            <div class="owner-stat-box" style="border-color:rgba(56,189,248,0.45);"><span>مانده بدهی فعلی به او</span><strong id="ownerBalanceDue" class="text-cyan">0 ریال</strong></div>
           </div>
         </div>
 
@@ -580,7 +575,7 @@
             </div>
 
             <div class="live-summary">
-              <div class="live-sum-item"><span>جمع کل خرید</span><strong id="prevBuy" class="text-amber">0 ریال</strong></div>
+              <div class="live-sum-item"><span>جمع کل خرید</span><strong id="prevBuy" class="text-blue">0 ریال</strong></div>
               <div class="live-sum-item"><span>جمع کل فروش</span><strong id="prevSell" class="text-cyan">0 ریال</strong></div>
               <div class="live-sum-item"><span>سود ناخالص</span><strong id="prevGross">0 ریال</strong></div>
               <div class="live-sum-item"><span>۱۰٪ صاحب مغازه</span><strong id="prev10" class="text-rose">0 ریال</strong></div>
@@ -717,7 +712,7 @@
             <div>
               <label>قالب ظاهری</label>
               <select id="invTemplate" onchange="renderInvoicePreview()">
-                <option value="modern">مدل مدرن (مطابق نمونه PDF)</option>
+                <option value="modern">مدل سرمه‌ای مدرن</option>
                 <option value="formal">مدل رسمی (کلاسیک اداری)</option>
               </select>
             </div>
@@ -859,7 +854,7 @@
       <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:14px;" />
 
       <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
-        <strong style="font-size:0.84rem; display:block; margin-bottom:10px; color:var(--amber-light);">💾 حافظه و پشتیبان‌گیری کامل</strong>
+        <strong style="font-size:0.84rem; display:block; margin-bottom:10px; color:#93c5fd;">💾 حافظه و پشتیبان‌گیری کامل</strong>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-cyan" onclick="exportBackupJSON()">⬇ دانلود بکاپ کامل (JSON)</button>
           <label class="btn btn-sm btn-ghost" style="margin:0; cursor:pointer;">
@@ -884,7 +879,7 @@
       reports: ['گزارشات', 'خلاصه سود ماهانه، کل درآمد، ۱۰٪ پرداخت‌نشده و مانده حساب مشتریان و صاحب مغازه (ریال)'],
       newTx: ['ثبت فاکتور جدید', 'ثبت هم‌زمان خرید از صاحب مغازه و فروش به مشتری (ریال)'],
       payments: ['دریافت و پرداخت', 'ثبت عمومی تمام دریافتی‌ها و پرداختی‌ها برای هر طرف حساب'],
-      invoice: ['پیش‌فاکتور و چاپ', 'طراحی مطابق نمونه PDF و خروجی تک‌صفحه A4'],
+      invoice: ['پیش‌فاکتور و چاپ', 'طراحی سرمه‌ای مدرن و خروجی تک‌صفحه A4 (ریال)'],
       transactions: ['لیست فاکتورها', 'مدیریت وضعیت تسویه خرید و سهم ۱۰٪ صاحب مغازه'],
       customers: ['بانک مشتریان', 'افزودن، ویرایش و مشاهده سابقه فاکتورهای مشتریان']
     };
@@ -1423,9 +1418,9 @@
     function renderInvoicePreview() {
       const type = document.getElementById('invType').value;
       const tpl = document.getElementById('invTemplate').value;
-      const cust = document.getElementById('invCustomer').value.trim() || '---';
+      const cust = document.getElementById('invCustomer').value.trim() || '';
       const custPhone = document.getElementById('invCustPhone').value.trim() || '-';
-      const custAddr = document.getElementById('invCustAddr').value.trim() || '-';
+      const custAddr = document.getElementById('invCustAddr').value.trim() || '.';
       const num = document.getElementById('invNumber').value.trim() || String(nextInvNumber);
       const docNum = document.getElementById('invDocNum').value.trim() || String(nextDocNumber);
       const note = document.getElementById('invNote').value.trim();
@@ -1441,12 +1436,12 @@
         subtotalNoDisc += lineRaw; totalQty += qty; totalItemDisc += lineDisc;
         return `
           <tr>
-            <td style="text-align:center;">${fmt(idx + 1)}</td>
+            <td style="text-align:center;">${idx + 1}</td>
             <td>${it.desc || '-'}</td>
             <td style="text-align:center;">${fmt(qty)}</td>
             <td style="text-align:center;">${it.unit || '-'}</td>
             <td style="text-align:left;">${fmt(price)}</td>
-            <td style="text-align:left;">${uDisc > 0 ? fmt(uDisc) : '-'}</td>
+            <td style="text-align:left;">${uDisc > 0 ? fmt(uDisc) : ''}</td>
             <td style="text-align:left; font-weight:700;">${fmt(lineFinal)}</td>
           </tr>`;
       }).join('') || `<tr><td colspan="7" style="text-align:center; color:#64748b;">ردیفی ثبت نشده است.</td></tr>`;
