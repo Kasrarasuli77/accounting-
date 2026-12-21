@@ -161,6 +161,37 @@
     input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
     .num-input { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 700; color: #93c5fd; }
 
+    /* ================== منوی پیشنهاد زنده (Autocomplete) ================== */
+    .ac-wrap { position: relative; }
+    .ac-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      left: 0;
+      background: #0d1628;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 120;
+    }
+    .ac-item {
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      transition: background 0.12s;
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover { background: #1e3a5f; color: #ffffff; }
+    .ac-item small { color: #93c5fd; font-size: 0.72rem; }
+    .ac-empty { padding: 9px 12px; font-size: 0.78rem; color: var(--muted); text-align: center; }
+
     .check-row {
       display: flex; align-items: center; gap: 10px;
       background: rgba(16, 185, 129, 0.08);
@@ -518,14 +549,14 @@
 
         <div class="panel">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
-            <h2 class="panel-title" style="margin:0;">👥 مانده حساب مشتریان (خرید، دریافتی و مانده)</h2>
-            <button type="button" class="btn btn-sm btn-ghost" onclick="switchTab('customers', document.querySelectorAll('.tab-btn')[5])">+ افزودن مشتری</button>
+            <h2 class="panel-title" style="margin:0;">👥 مانده حساب مشتریان و طرف‌حساب‌ها (خرید، دریافت، پرداخت و مانده)</h2>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="switchTab('customers', document.querySelectorAll('.tab-btn')[5])">+ افزودن مشتری / طرف‌حساب</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>نام مشتری</th><th>تعداد فاکتور</th><th>کل خرید (ریال)</th><th>کل دریافتی از مشتری (ریال)</th><th>مانده حساب (بدهی)</th><th>عملیات</th>
+                  <th>نام مشتری / طرف‌حساب</th><th>تعداد فاکتور</th><th>کل فروش (ریال)</th><th>دریافتی (ریال)</th><th>پرداختی (ریال)</th><th>مانده حساب</th><th>عملیات</th>
                 </tr>
               </thead>
               <tbody id="repCustomersBody"></tbody>
@@ -547,10 +578,12 @@
                   <span class="jdp-icon">📅</span>
                 </div>
               </div>
-              <div>
-                <label>نام مشتری (ذخیره خودکار)</label>
-                <input type="text" id="txCustomer" list="customersDatalist" placeholder="نام مشتری را بنویسید یا انتخاب کنید" required />
-                <datalist id="customersDatalist"></datalist>
+              <div class="ac-wrap">
+                <label>نام مشتری / طرف‌حساب (انتخاب یا تایپ)</label>
+                <input type="text" id="txCustomer" autocomplete="off" placeholder="تایپ کنید یا از لیست زیر انتخاب کنید..." required
+                  onfocus="showAcList('txCustomer', 'txCustomerAc')"
+                  oninput="showAcList('txCustomer', 'txCustomerAc')" />
+                <div id="txCustomerAc" class="ac-list hidden"></div>
               </div>
               <div>
                 <label>شماره فاکتور (ترتیبی خودکار / دستی)</label>
@@ -611,7 +644,7 @@
           <h2 class="panel-title">⇄ ثبت دریافت یا پرداخت جدید (ریال)</h2>
           <form id="paymentForm" onsubmit="addPayment(event)">
             <div class="pay-type-toggle">
-              <button type="button" id="payBtnOut" class="pay-opt active-out" onclick="setPayType('out')">↑ پرداخت وجه (مثلاً به علی / صاحب کار)</button>
+              <button type="button" id="payBtnOut" class="pay-opt active-out" onclick="setPayType('out')">↑ پرداخت وجه (مثلاً به علی گسترش / صاحب کار)</button>
               <button type="button" id="payBtnIn" class="pay-opt" onclick="setPayType('in')">↓ دریافت وجه (مثلاً از مشتری)</button>
             </div>
             <input type="hidden" id="payType" value="out" />
@@ -624,10 +657,12 @@
                   <span class="jdp-icon">📅</span>
                 </div>
               </div>
-              <div>
-                <label>نام شخص / طرف حساب</label>
-                <input type="text" id="payParty" list="partiesDatalist" placeholder="مثلاً: علی، مشتری، باربری..." required />
-                <datalist id="partiesDatalist"></datalist>
+              <div class="ac-wrap">
+                <label>نام شخص / طرف‌حساب (جستجو و انتخاب)</label>
+                <input type="text" id="payParty" autocomplete="off" placeholder="تایپ کنید یا از لیست انتخاب کنید..." required
+                  onfocus="showAcList('payParty', 'payPartyAc')"
+                  oninput="showAcList('payParty', 'payPartyAc')" />
+                <div id="payPartyAc" class="ac-list hidden"></div>
               </div>
               <div>
                 <label>مبلغ (ریال)</label>
@@ -725,7 +760,13 @@
             </div>
             <div><label>شماره فاکتور (خودکار / دستی)</label><input type="text" id="invNumber" oninput="onManualInvNumberChange(this.value); renderInvoicePreview()" /></div>
             <div><label>شماره سند (خودکار / دستی)</label><input type="text" id="invDocNum" oninput="onManualDocNumberChange(this.value); renderInvoicePreview()" /></div>
-            <div><label>نام مشتری / خریدار</label><input type="text" id="invCustomer" list="customersDatalist" placeholder="نام مشتری" oninput="onInvCustomerChange()" /></div>
+            <div class="ac-wrap">
+              <label>نام مشتری / فروشنده (پیشنهاد زنده)</label>
+              <input type="text" id="invCustomer" autocomplete="off" placeholder="تایپ کنید یا انتخاب کنید..."
+                onfocus="showAcList('invCustomer', 'invCustomerAc', onInvCustomerChange)"
+                oninput="showAcList('invCustomer', 'invCustomerAc', onInvCustomerChange); onInvCustomerChange()" />
+              <div id="invCustomerAc" class="ac-list hidden"></div>
+            </div>
             <div><label>شماره تماس مشتری</label><input type="text" id="invCustPhone" placeholder="0912..." oninput="renderInvoicePreview()" /></div>
             <div><label>آدرس مشتری</label><input type="text" id="invCustAddr" placeholder="تهران، ..." oninput="renderInvoicePreview()" /></div>
             <div><label>درصد تخفیف کل (%)</label><input type="number" id="invDiscountPct" min="0" max="100" step="0.5" value="0" oninput="renderInvoicePreview()" /></div>
@@ -780,10 +821,10 @@
       <!-- مدیریت مشتریان -->
       <section id="tab-customers" class="hidden">
         <div class="panel">
-          <h2 class="panel-title">➕ افزودن مشتری جدید</h2>
+          <h2 class="panel-title">➕ افزودن مشتری / طرف‌حساب جدید</h2>
           <form id="customerForm" onsubmit="addCustomerManual(event)">
             <div class="form-grid">
-              <div><label>نام مشتری / شرکت</label><input type="text" id="custName" required placeholder="مثلاً: جناب آقای خراسانی" /></div>
+              <div><label>نام مشتری / شرکت (مثلاً: علی گسترش)</label><input type="text" id="custName" required placeholder="مثلاً: علی گسترش یا جناب آقای خراسانی" /></div>
               <div><label>شماره تماس (اختیاری)</label><input type="text" id="custPhone" placeholder="0912..." /></div>
               <div><label>آدرس / توضیحات (اختیاری)</label><input type="text" id="custNote" placeholder="تهران، لاله‌زار جنوبی..." /></div>
               <div style="display:flex; align-items:flex-end;"><button type="submit" class="btn" style="width:100%;">ذخیره مشتری</button></div>
@@ -792,10 +833,10 @@
         </div>
 
         <div class="panel">
-          <h2 class="panel-title">👥 لیست مشتریان ذخیره‌شده</h2>
+          <h2 class="panel-title">👥 لیست مشتریان و طرف‌حساب‌های ذخیره‌شده</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>نام مشتری</th><th>شماره تماس</th><th>آدرس / توضیحات</th><th>تعداد فاکتور</th><th>حذف</th></tr></thead>
+              <thead><tr><th>نام</th><th>شماره تماس</th><th>آدرس / توضیحات</th><th>تعداد فاکتور</th><th>دریافت / پرداخت سریع</th><th>حذف</th></tr></thead>
               <tbody id="customersTableBody"></tbody>
             </table>
           </div>
@@ -990,6 +1031,64 @@
     let nextInvNumber = Number(localStorage.getItem('cable_next_inv_num')) || 1;
     let nextDocNumber = Number(localStorage.getItem('cable_next_doc_num')) || 1;
 
+    /* ================== پیشنهاد زنده (Autocomplete) ================== */
+    function getAllKnownParties() {
+      const map = new Map();
+      if (ownerName && ownerName.trim()) {
+        map.set(ownerName.trim().toLowerCase(), { name: ownerName.trim(), tag: 'صاحب مغازه' });
+      }
+      customers.forEach(c => {
+        if (c && c.name && c.name.trim()) {
+          map.set(c.name.trim().toLowerCase(), { name: c.name.trim(), tag: c.phone || 'مشتری / طرف‌حساب' });
+        }
+      });
+      transactions.forEach(t => {
+        if (t && t.customer && t.customer.trim() && !map.has(t.customer.trim().toLowerCase())) {
+          map.set(t.customer.trim().toLowerCase(), { name: t.customer.trim(), tag: 'مشتری' });
+        }
+      });
+      payments.forEach(p => {
+        if (p && p.party && p.party.trim() && !map.has(p.party.trim().toLowerCase())) {
+          map.set(p.party.trim().toLowerCase(), { name: p.party.trim(), tag: 'طرف‌حساب' });
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function showAcList(inputId, listId, onPickCbName = '') {
+      const inputEl = document.getElementById(inputId);
+      const listEl = document.getElementById(listId);
+      if (!inputEl || !listEl) return;
+      const q = (inputEl.value || '').trim().toLowerCase();
+      const all = getAllKnownParties();
+      const filtered = q ? all.filter(item => item.name.toLowerCase().includes(q)) : all;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="ac-empty">موردی پیدا نشد — همین نام جدید ذخیره می‌شود</div>`;
+      } else {
+        listEl.innerHTML = filtered.slice(0, 12).map(item => {
+          const safeName = item.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const cbCall = onPickCbName ? ` ${onPickCbName}();` : '';
+          return `<div class="ac-item" onmousedown="pickAcItem('${inputId}', '${listId}', '${safeName}');${cbCall}">
+            <span>${item.name}</span>
+            <small>${item.tag}</small>
+          </div>`;
+        }).join('');
+      }
+      listEl.classList.remove('hidden');
+    }
+
+    function pickAcItem(inputId, listId, value) {
+      document.getElementById(inputId).value = value;
+      document.getElementById(listId).classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.ac-wrap')) {
+        document.querySelectorAll('.ac-list').forEach(el => el.classList.add('hidden'));
+      }
+    });
+
     function syncSequentialCountersFromTx() {
       let maxInv = nextInvNumber - 1;
       transactions.forEach(t => {
@@ -1108,7 +1207,7 @@
       if (!party || amount <= 0) return alert('لطفاً نام طرف حساب و مبلغ معتبر را وارد کنید.');
 
       payments.unshift({ id: 'PAY-' + Date.now(), type, date, party, amount, category, method, ref, note });
-      if (type === 'in') ensureCustomerSaved(party);
+      ensureCustomerSaved(party);
 
       e.target.reset();
       document.getElementById('payDate').value = getTodayJalaliStr();
@@ -1131,10 +1230,6 @@
       document.getElementById('payTotalOut').textContent = fmt(totalOut) + ' ریال';
       document.getElementById('payCountOut').textContent = fmt(cntOut) + ' تراکنش';
       document.getElementById('payNetBalance').textContent = fmt(totalIn - totalOut) + ' ریال';
-
-      const partySet = new Set([ownerName, ...customers.map(c => c.name)]);
-      payments.forEach(p => { if (p.party) partySet.add(p.party); });
-      document.getElementById('partiesDatalist').innerHTML = Array.from(partySet).filter(Boolean).map(n => `<option value="${n}"></option>`).join('');
 
       const list = payments.filter(p => {
         if (fType && p.type !== fType) return false;
@@ -1375,7 +1470,7 @@
 
     function ensureCustomerSaved(name, phone = '', note = '') {
       const clean = (name || '').trim(); if (!clean) return;
-      const existing = customers.find(c => c.name === clean);
+      const existing = customers.find(c => c.name.trim().toLowerCase() === clean.toLowerCase());
       if (!existing) { customers.push({ name: clean, phone, note }); saveLocal(); }
       else { if (phone && !existing.phone) existing.phone = phone; if (note && !existing.note) existing.note = note; saveLocal(); }
     }
@@ -1383,13 +1478,13 @@
       e.preventDefault();
       const name = document.getElementById('custName').value.trim(), phone = document.getElementById('custPhone').value.trim(), note = document.getElementById('custNote').value.trim();
       if (!name) return;
-      const existing = customers.find(c => c.name === name);
+      const existing = customers.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
       if (existing) { existing.phone = phone; existing.note = note; } else { customers.push({ name, phone, note }); }
       e.target.reset(); saveLocal(); renderAll();
     }
     function deleteCustomer(name) { customers = customers.filter(c => c.name !== name); saveLocal(); renderAll(); }
     function onInvCustomerChange() {
-      const name = document.getElementById('invCustomer').value.trim(), found = customers.find(c => c.name === name);
+      const name = document.getElementById('invCustomer').value.trim(), found = customers.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
       if (found) { if (found.phone) document.getElementById('invCustPhone').value = found.phone; if (found.note) document.getElementById('invCustAddr').value = found.note; }
       renderInvoicePreview();
     }
@@ -1568,32 +1663,46 @@
       document.getElementById('ownerTotalPaid').textContent = fmt(ownerPaid) + ' ریال';
       document.getElementById('ownerBalanceDue').textContent = fmt(ownerBalanceDue) + ' ریال';
 
-      const allCustomerNames = new Set(customers.map(c => c.name));
-      transactions.forEach(t => { if (t.customer) allCustomerNames.add(t.customer); });
-      const custLedgerRows = Array.from(allCustomerNames).map(name => {
+      const allParties = getAllKnownParties().map(p => p.name);
+      const custLedgerRows = allParties.map(name => {
         const clean = name.trim().toLowerCase();
         const cTx = transactions.filter(t => (t.customer || '').trim().toLowerCase() === clean);
         const totalSell = cTx.reduce((s, t) => s + Number(t.sellTotal), 0);
         const totalIn = payments.filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.amount), 0);
-        const remain = totalSell - totalIn;
-        const safeName = name.replace(/'/g, "\\'");
+        const totalOut = payments.filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.amount), 0);
+        const remain = (totalSell + totalOut) - totalIn;
+        const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         return `
           <tr>
             <td><strong>${name}</strong></td>
             <td>${fmt(cTx.length)} فاکتور</td>
             <td class="text-cyan">${fmt(totalSell)}</td>
             <td class="text-green">${fmt(totalIn)}</td>
+            <td class="text-rose">${fmt(totalOut)}</td>
             <td class="${remain > 0 ? 'text-rose' : 'text-green'}"><strong>${remain > 0 ? fmt(remain) + ' ریال بدهکار' : (remain < 0 ? fmt(Math.abs(remain)) + ' ریال بستانکار' : 'تسویه ✓')}</strong></td>
-            <td><button class="btn btn-sm btn-emerald" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">+ ثبت دریافتی</button></td>
+            <td style="display:flex; gap:6px;">
+              <button class="btn btn-sm btn-emerald" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">+ دریافت</button>
+              <button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','تسویه خرید / کالا')">+ پرداخت</button>
+            </td>
           </tr>`;
       }).join('');
-      document.getElementById('repCustomersBody').innerHTML = custLedgerRows || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">هنوز مشتری یا فاکتوری ثبت نشده است.</td></tr>';
+      document.getElementById('repCustomersBody').innerHTML = custLedgerRows || '<tr><td colspan="7" style="text-align:center; color:var(--muted);">هنوز مشتری یا فاکتوری ثبت نشده است.</td></tr>';
 
-      document.getElementById('customersDatalist').innerHTML = customers.map(c => `<option value="${c.name}"></option>`).join('');
       document.getElementById('customersTableBody').innerHTML = customers.map(c => {
-        const count = transactions.filter(t => t.customer === c.name).length;
-        return `<tr><td><strong>${c.name}</strong></td><td dir="ltr">${c.phone || '-'}</td><td style="color:var(--muted);">${c.note || '-'}</td><td>${fmt(count)} فاکتور</td><td><button class="btn btn-danger" onclick="deleteCustomer('${c.name.replace(/'/g,"\\'")}')">حذف</button></td></tr>`;
-      }).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--muted);">هنوز مشتری ذخیره نشده است.</td></tr>';
+        const count = transactions.filter(t => (t.customer || '').trim().toLowerCase() === c.name.trim().toLowerCase()).length;
+        const safeName = c.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<tr>
+          <td><strong>${c.name}</strong></td>
+          <td dir="ltr">${c.phone || '-'}</td>
+          <td style="color:var(--muted);">${c.note || '-'}</td>
+          <td>${fmt(count)} فاکتور</td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-emerald" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">↓ دریافت</button>
+            <button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','تسویه خرید / کالا')">↑ پرداخت</button>
+          </td>
+          <td><button class="btn btn-danger" onclick="deleteCustomer('${safeName}')">حذف</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">هنوز مشتری ذخیره نشده است.</td></tr>';
 
       document.getElementById('txTableBody').innerHTML = transactions.map(t => `
         <tr>
