@@ -537,7 +537,7 @@
       <!-- ثبت فاکتور جدید -->
       <section id="tab-newTx" class="hidden">
         <div class="panel">
-          <h2 class="panel-title">✂️ ثبت دوگانه فاکتور چندآیتمی (مبالغ به ریال)</h2>
+          <h2 class="panel-title">✂️ ثبت دوگانه فاکتور چندآیتمی (قیمت و سود قفل‌شده به ریال)</h2>
           <form id="txForm" onsubmit="addTransaction(event)">
             <div class="form-grid" style="margin-bottom:16px;">
               <div>
@@ -1219,7 +1219,7 @@
       document.getElementById('txDate').value = getTodayJalaliStr();
       incrementSequentialCounters(usedCode);
       renderTxDraftItems(); updatePreview(); renderAll(); renderInvoicePreview(); syncToSheet();
-      alert(`فاکتور شماره ${usedCode} ثبت شد.`);
+      alert(`فاکتور شماره ${usedCode} ثبت شد و قیمت/سود آن قفل گردید.`);
     }
 
     function convertPreInvoiceToInvoice() {
