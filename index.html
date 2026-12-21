@@ -413,7 +413,7 @@
   <script>
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbx3OenD8W-PoSmhTEH2bJtn5tWHgCMjO0b4vIJTZU7D6h3Y6kAetdhAkLl5iuF8VMW4Vg/exec';
 
-    // دیتای دقیق قرقره‌ها مطابق کد ارسالی شما + قرقره جدید 2x35 (۴۰۵ متری با برش ۱۴۷ و ۹۳)
+    // دیتای دقیق و به‌روز قرقره‌ها
     const DEFAULT_REELS = [
       // کابل 2x10
       { id: '2x10-1', size: '2×10', rowNum: '1', initial: 500, remaining: 110, cuts: '230/55/5/100' },
@@ -426,7 +426,7 @@
       { id: '2x16-1', size: '2×16', rowNum: '1', initial: 500, remaining: 70, cuts: '100/100/80/150' },
       { id: '2x16-2', size: '2×16', rowNum: '2', initial: 500, remaining: 64, cuts: '200/60/50/17/85/24' },
       { id: '2x16-3', size: '2×16', rowNum: '3', initial: 53, remaining: 53, cuts: '' },
-      { id: '2x16-4', size: '2×16', rowNum: '4', initial: 445, remaining: 60, cuts: '30/15/100/220/35' },
+      { id: '2x16-4', size: '2×16', rowNum: '4', initial: 445, remaining: 45, cuts: '30/15/100/220/35' },
       { id: '2x16-5', size: '2×16', rowNum: '5', initial: 500, remaining: 100, cuts: '300/100' },
       { id: '2x16-6', size: '2×16', rowNum: '6', initial: 500, remaining: 205, cuts: '75/80/120/20' },
       { id: '2x16-7', size: '2×16', rowNum: '7', initial: 500, remaining: 500, cuts: '' },
@@ -444,23 +444,23 @@
       { id: '2x25-10', size: '2×25', rowNum: '10', initial: 500, remaining: 155, cuts: '345' },
       { id: '2x25-11', size: '2×25', rowNum: '11', initial: 500, remaining: 500, cuts: '' },
       { id: '2x25-12', size: '2×25', rowNum: '12', initial: 500, remaining: 500, cuts: '' },
-      { id: '2x25-13', size: '2×25', rowNum: '13', initial: 503, remaining: 402, cuts: '61/40' },
+      { id: '2x25-13', size: '2×25', rowNum: '13', initial: 503, remaining: 172, cuts: '61/40/230' },
       // کابل 2x35
-      { id: '2x35-1', size: '2×35', rowNum: '1', initial: 500, remaining: 54, cuts: '160/93/54/54/85' },
-      { id: '2x35-2', size: '2×35', rowNum: '2', initial: 600, remaining: 110, cuts: '220/53/155/62' },
-      { id: '2x35-3', size: '2×35', rowNum: '3', initial: 504, remaining: 64, cuts: '75/182/125/58' },
-      { id: '2x35-4', size: '2×35', rowNum: '4', initial: 68, remaining: 68, cuts: '' },
-      { id: '2x35-5', size: '2×35', rowNum: '5', initial: 105, remaining: 105, cuts: '' },
-      { id: '2x35-6', size: '2×35', rowNum: '6', initial: 500, remaining: 131, cuts: '219/150' },
-      { id: '2x35-7', size: '2×35', rowNum: '7', initial: 500, remaining: 190, cuts: '150/160' },
-      { id: '2x35-8', size: '2×35', rowNum: '8', initial: 494, remaining: 494, cuts: '' },
-      { id: '2x35-9', size: '2×35', rowNum: '9', initial: 405, remaining: 165, cuts: '147/93' },
+      { id: '2x35-1', size: '2×35', rowNum: '1', initial: 405, remaining: 165, cuts: '147/93' },
+      { id: '2x35-2', size: '2×35', rowNum: '2', initial: 500, remaining: 54, cuts: '160/93/54/54/85' },
+      { id: '2x35-3', size: '2×35', rowNum: '3', initial: 600, remaining: 110, cuts: '220/53/155/62' },
+      { id: '2x35-4', size: '2×35', rowNum: '4', initial: 504, remaining: 64, cuts: '75/182/125/58' },
+      { id: '2x35-5', size: '2×35', rowNum: '5', initial: 68, remaining: 68, cuts: '' },
+      { id: '2x35-6', size: '2×35', rowNum: '6', initial: 105, remaining: 105, cuts: '' },
+      { id: '2x35-7', size: '2×35', rowNum: '7', initial: 500, remaining: 131, cuts: '219/150' },
+      { id: '2x35-8', size: '2×35', rowNum: '8', initial: 500, remaining: 190, cuts: '150/160' },
+      { id: '2x35-9', size: '2×35', rowNum: '9', initial: 494, remaining: 494, cuts: '' },
       // کابل 4x16
       { id: '4x16-1', size: '4×16', rowNum: '1', initial: 500, remaining: 50, cuts: '60/150/150/20/70' },
       { id: '4x16-2', size: '4×16', rowNum: '2', initial: 500, remaining: 57, cuts: '65/100/20/35/120/23/80' },
       { id: '4x16-3', size: '4×16', rowNum: '3', initial: 600, remaining: 50, cuts: '40/310/80/120' },
       { id: '4x16-4', size: '4×16', rowNum: '4', initial: 500, remaining: 50, cuts: '450' },
-      { id: '4x16-5', size: '4×16', rowNum: '5', initial: 103, remaining: 103, cuts: '' },
+      { id: '4x16-5', size: '4×16', rowNum: '5', initial: 500, remaining: 103, cuts: '80/70/25/30/70/70/30/22' },
       { id: '4x16-6', size: '4×16', rowNum: '6', initial: 500, remaining: 500, cuts: '' },
       { id: '4x16-7', size: '4×16', rowNum: '7', initial: 500, remaining: 500, cuts: '' },
       // کابل 4x25
@@ -473,7 +473,7 @@
       { id: '4x10-3', size: '4×10', rowNum: '3', initial: 500, remaining: 500, cuts: '' }
     ];
 
-    let reels = JSON.parse(localStorage.getItem('cable_reels_v2')) || DEFAULT_REELS;
+    let reels = JSON.parse(localStorage.getItem('cable_reels_v3')) || DEFAULT_REELS;
     let transactions = JSON.parse(localStorage.getItem('cable_tx_v1')) || [];
     let sheetUrl = localStorage.getItem('cable_sheet_url') || DEFAULT_SHEET_URL;
     let activeSizeFilter = 'همه';
@@ -558,12 +558,12 @@
     }
 
     function saveLocal() {
-      localStorage.setItem('cable_reels_v2', JSON.stringify(reels));
+      localStorage.setItem('cable_reels_v3', JSON.stringify(reels));
       localStorage.setItem('cable_tx_v1', JSON.stringify(transactions));
     }
 
     function resetReelsToDefault() {
-      if (!confirm('لیست قرقره‌ها به لیست جدید ارسالی شما (شامل قرقره ۴۰۵ متری ۲×۳۵) بازنشانی و در گوگل شیت همگام‌سازی شود؟')) return;
+      if (!confirm('لیست قرقره‌ها به لیست جدید ارسالی شما بازنشانی و در گوگل شیت همگام‌سازی شود؟')) return;
       reels = JSON.parse(JSON.stringify(DEFAULT_REELS));
       selectedReelId = '';
       renderAll();
