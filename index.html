@@ -40,6 +40,63 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* ================== صفحه لاگین تمام‌صفحه ================== */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 75% 20%, rgba(59, 130, 246, 0.28), transparent 45%),
+        radial-gradient(circle at 18% 82%, rgba(99, 102, 241, 0.18), transparent 42%),
+        linear-gradient(135deg, #070f20 0%, #0e1c36 60%, #1a2f56 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 24px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .auth-head { text-align: center; margin-bottom: 18px; }
+    .auth-badge {
+      width: 56px; height: 56px; border-radius: 17px; margin: 0 auto 10px;
+      background: linear-gradient(135deg, #2563eb, #0e1c36);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.55rem;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.3);
+    }
+    .auth-err {
+      background: var(--red-soft); color: #991b1b; border: 1px solid #fecaca;
+      border-radius: 11px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .auth-ok {
+      background: var(--green-soft); color: #065f46; border: 1px solid #a7f3d0;
+      border-radius: 11px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .auth-links {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-top: 12px; font-size: 0.79rem; flex-wrap: wrap;
+    }
+    .auth-link-btn {
+      background: none; border: none; color: var(--accent);
+      font-weight: 700; cursor: pointer; padding: 0;
+    }
+    .auth-link-btn:hover { text-decoration: underline; }
+    .auth-hint {
+      margin-top: 14px; padding: 10px 12px; border-radius: 12px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 0.73rem; color: var(--muted); line-height: 1.7;
+    }
+    body.locked .app-shell,
+    body.locked .dock-wrapper,
+    body.locked #fabBackdrop { display: none !important; }
+
     .app-shell { display: flex; min-height: 100vh; }
 
     /* ================== سایدبار سرمه‌ای دسکتاپ ================== */
@@ -560,14 +617,89 @@
       @page { size: A4 portrait; margin: 6mm; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
-      .sidebar, .topbar, .dock-wrapper, .fab-backdrop, .no-print, #tab-dashboard, #tab-purchases, #tab-newTx, #tab-payments, #tab-transactions, #tab-customers, #tab-reports, #settingsModal, #editTxModal, #editPayModal, #imgPreviewModal, #jdpModal { display: none !important; }
+      .auth-gate, .sidebar, .topbar, .dock-wrapper, .fab-backdrop, .no-print, #tab-dashboard, #tab-purchases, #tab-newTx, #tab-payments, #tab-transactions, #tab-customers, #tab-reports, #settingsModal, #editTxModal, #editPayModal, #imgPreviewModal, #jdpModal { display: none !important; }
       .app-shell, .main-col, .stage { display: block !important; padding: 0 !important; margin: 0 !important; }
       #tab-invoice { display: block !important; }
       .inv-paper { box-shadow: none !important; max-width: 100% !important; width: 100% !important; margin: 0 !important; }
     }
   </style>
 </head>
-<body>
+<body class="locked">
+  <!-- ================== دروازه ورود (لاگین پیج تمام‌صفحه) ================== -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="auth-badge">🔐</div>
+        <h2 style="margin:0; font-size:1.18rem; font-weight:900; color:var(--navy-deep);">ورود به سیستم حسابداری</h2>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">برق و صنعت کسری</div>
+      </div>
+
+      <div id="authMsg" class="hidden"></div>
+
+      <!-- فرم ورود -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div style="margin-bottom:12px;">
+          <label>نام کاربری</label>
+          <input type="text" id="loginUser" required autocomplete="username" placeholder="نام کاربری" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>رمز عبور</label>
+          <input type="password" id="loginPass" required autocomplete="current-password" placeholder="رمز عبور" />
+        </div>
+        <button type="submit" class="btn btn-blue" style="width:100%; padding:11px;">ورود به حساب</button>
+        <div class="auth-links">
+          <button type="button" class="auth-link-btn" onclick="showAuthMode('forgot')">فراموشی رمز عبور (Authenticator)</button>
+          <button type="button" class="auth-link-btn" onclick="showAuthMode('setupTotp')">تنظیم کلید TOTP</button>
+        </div>
+      </form>
+
+      <!-- فرم فراموشی رمز عبور با Google Authenticator -->
+      <form id="forgotForm" class="hidden" onsubmit="handleResetWithTotp(event)">
+        <div style="margin-bottom:10px;">
+          <label>نام کاربری</label>
+          <input type="text" id="forgotUser" required placeholder="نام کاربری" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>کد ۶ رقمی Google Authenticator</label>
+          <input type="text" id="forgotCode" inputmode="numeric" maxlength="6" required class="num-input" placeholder="123456" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>رمز عبور جدید</label>
+          <input type="password" id="newPassInput" minlength="6" required placeholder="حداقل ۶ کاراکتر" />
+        </div>
+        <button type="submit" class="btn btn-success" style="width:100%; padding:11px;">تایید کد و تغییر رمز</button>
+        <div class="auth-links">
+          <button type="button" class="auth-link-btn" onclick="showAuthMode('login')">← بازگشت به ورود</button>
+        </div>
+      </form>
+
+      <!-- فرم تنظیم / تغییر کلید Authenticator -->
+      <form id="setupTotpForm" class="hidden" onsubmit="handleSaveTotpSecret(event)">
+        <div style="margin-bottom:10px;">
+          <label>رمز عبور فعلی (برای تایید هویت)</label>
+          <input type="password" id="totpVerifyPass" required placeholder="رمز عبور فعلی" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>کلید مخفی Base32 (برای افزودن در Authenticator)</label>
+          <input type="text" id="totpSecretInput" class="num-input" required placeholder="مثلاً JBSWY3DPEHPK3PXP" />
+          <small style="color:var(--muted); font-size:0.72rem; display:block; margin-top:4px;">این کلید را در اپ Google Authenticator وارد کنید؛ سپس کد ۶ رقمی فعلی را برای تست بزنید.</small>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>کد تایید ۶ رقمی فعلی</label>
+          <input type="text" id="totpTestCode" inputmode="numeric" maxlength="6" required class="num-input" placeholder="123456" />
+        </div>
+        <button type="submit" class="btn" style="width:100%; padding:11px;">ذخیره کلید Authenticator</button>
+        <div class="auth-links">
+          <button type="button" class="auth-link-btn" onclick="showAuthMode('login')">← بازگشت به ورود</button>
+        </div>
+      </form>
+
+      <div class="auth-hint">
+        <strong>نکته:</strong> نام کاربری اولیه <code>kasra_admin</code> و رمز اولیه <code>Kasra@1405</code> است. پس از اولین ورود از منوی تنظیمات تغییر دهید.
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- سایدبار سرمه‌ای دسکتاپ -->
     <aside class="sidebar">
@@ -597,6 +729,7 @@
       </div>
 
       <button class="tab-btn" style="margin-top:8px;" onclick="openSettings()"><span class="tab-ico">⚙️</span> تنظیمات</button>
+      <button class="tab-btn" style="margin-top:4px; color:#fca5a5;" onclick="lockAppUI()"><span class="tab-ico">🔒</span> خروج و قفل</button>
     </aside>
 
     <!-- ستون اصلی -->
@@ -609,6 +742,7 @@
         <div class="topbar-right">
           <div class="top-date-chip" id="topDatePill">📅 —</div>
           <button type="button" class="top-icon-btn" onclick="openSettings()" title="تنظیمات">⚙</button>
+          <button type="button" class="top-icon-btn" onclick="lockAppUI()" title="خروج و قفل">🔒</button>
           <div class="profile-chip">
             <div>
               <div class="profile-name">کسری</div>
@@ -1322,7 +1456,7 @@
   <!-- مودال تنظیمات -->
   <div id="settingsModal" class="modal-overlay hidden">
     <div class="card" style="max-width:560px; width:100%; max-height:92vh; overflow-y:auto;">
-      <h2 class="card-title" style="margin-bottom:14px;">⚙️ تنظیمات فروشگاه، صاحب کار، بکاپ و حافظه</h2>
+      <h2 class="card-title" style="margin-bottom:14px;">⚙️ تنظیمات فروشگاه، صاحب کار، امنیت و حافظه</h2>
       <div class="form-grid" style="margin-bottom:10px;">
         <div><label>نام فروشگاه / برند</label><input type="text" id="sellerNameInput" /></div>
         <div><label>زیرتیتر فعالیت</label><input type="text" id="sellerSubInput" /></div>
@@ -1335,6 +1469,15 @@
       <input type="text" id="sellerAddrInput" style="margin-bottom:10px;" />
       <label>شماره شبا (خودکار پایین فاکتور درج می‌شود)</label>
       <input type="text" id="shabaInput" dir="ltr" style="margin-bottom:10px; text-align:left;" />
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+        <strong style="font-size:0.84rem; display:block; margin-bottom:8px;">🔐 امنیت ورود و رمز عبور</strong>
+        <div class="form-grid">
+          <div><label>نام کاربری ورود</label><input type="text" id="authUserInput" dir="ltr" /></div>
+          <div><label>رمز عبور جدید (اختیاری)</label><input type="password" id="authNewPassInput" placeholder="خالی بماند یعنی تغییر نکند" /></div>
+        </div>
+      </div>
+
       <label>آپلود تصویر مهر و امضا (PNG/JPG)</label>
       <input type="file" id="stampFileInput" accept="image/*" onchange="handleStampUpload(event)" style="margin-bottom:6px;" />
       <div id="stampPreviewBox" style="margin-bottom:12px; text-align:center;"></div>
@@ -1359,6 +1502,133 @@
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbx3OenD8W-PoSmhTEH2bJtn5tWHgCMjO0b4vIJTZU7D6h3Y6kAetdhAkLl5iuF8VMW4Vg/exec';
     const OWNER_SHARE_RATE = 0.10;
     const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+
+    /* ================== احراز هویت و TOTP ================== */
+    const AUTH_KEYS = {
+      user: 'kasra_auth_user_v1',
+      hash: 'kasra_auth_hash_v1',
+      salt: 'kasra_auth_salt_v1',
+      totp: 'kasra_auth_totp_secret_v1',
+      session: 'kasra_auth_session_v1'
+    };
+    let appInitialized = false;
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function base32ToBytes(base32) {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      const clean = (base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+      let bits = 0, value = 0;
+      const out = [];
+      for (let i = 0; i < clean.length; i++) {
+        value = (value << 5) | alphabet.indexOf(clean[i]);
+        bits += 5;
+        if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; }
+      }
+      return new Uint8Array(out);
+    }
+    async function generateTotp(secretBase32, windowOffset = 0) {
+      const keyBytes = base32ToBytes(secretBase32);
+      if (!keyBytes.length) return null;
+      const counter = Math.floor(Math.floor(Date.now() / 1000) / 30) + windowOffset;
+      const msg = new ArrayBuffer(8);
+      const view = new DataView(msg);
+      view.setUint32(0, Math.floor(counter / 0x100000000), false);
+      view.setUint32(4, counter >>> 0, false);
+      const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg));
+      const offset = sig[sig.length - 1] & 0x0f;
+      const code = (((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff)) % 1000000;
+      return String(code).padStart(6, '0');
+    }
+    async function verifyTotp(secretBase32, code) {
+      const cleanCode = toEnDigits(code || '').replace(/\D/g, '');
+      if (cleanCode.length !== 6) return false;
+      for (const offset of [-1, 0, 1]) {
+        if ((await generateTotp(secretBase32, offset)) === cleanCode) return true;
+      }
+      return false;
+    }
+    function setAuthMsg(text, isOk = false) {
+      const el = document.getElementById('authMsg');
+      el.textContent = text;
+      el.className = isOk ? 'auth-ok' : 'auth-err';
+    }
+    function showAuthMode(mode) {
+      document.getElementById('authMsg').className = 'hidden';
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('forgotForm').classList.toggle('hidden', mode !== 'forgot');
+      document.getElementById('setupTotpForm').classList.toggle('hidden', mode !== 'setupTotp');
+    }
+    async function ensureDefaultAuthInitialized() {
+      if (!localStorage.getItem(AUTH_KEYS.user)) {
+        const salt = crypto.randomUUID();
+        const initialHash = await sha256Hex(salt + ':Kasra@1405');
+        localStorage.setItem(AUTH_KEYS.user, 'kasra_admin');
+        localStorage.setItem(AUTH_KEYS.salt, salt);
+        localStorage.setItem(AUTH_KEYS.hash, initialHash);
+      }
+    }
+    function unlockAppUI() {
+      document.body.classList.remove('locked');
+      document.getElementById('authGate').classList.add('hidden');
+      if (!appInitialized) { appInitialized = true; init(); }
+    }
+    function lockAppUI() {
+      sessionStorage.removeItem(AUTH_KEYS.session);
+      document.body.classList.add('locked');
+      document.getElementById('authGate').classList.remove('hidden');
+      document.getElementById('loginPass').value = '';
+      showAuthMode('login');
+    }
+    async function handleLogin(e) {
+      e.preventDefault();
+      await ensureDefaultAuthInitialized();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const savedUser = localStorage.getItem(AUTH_KEYS.user);
+      const salt = localStorage.getItem(AUTH_KEYS.salt);
+      const savedHash = localStorage.getItem(AUTH_KEYS.hash);
+      if (u === savedUser && (await sha256Hex(salt + ':' + p)) === savedHash) {
+        sessionStorage.setItem(AUTH_KEYS.session, '1');
+        unlockAppUI();
+      } else {
+        setAuthMsg('نام کاربری یا رمز عبور اشتباه است.');
+      }
+    }
+    async function handleResetWithTotp(e) {
+      e.preventDefault();
+      const u = document.getElementById('forgotUser').value.trim();
+      const code = document.getElementById('forgotCode').value.trim();
+      const newPass = document.getElementById('newPassInput').value;
+      const savedUser = localStorage.getItem(AUTH_KEYS.user);
+      const secret = localStorage.getItem(AUTH_KEYS.totp);
+      if (u !== savedUser) return setAuthMsg('نام کاربری معتبر نیست.');
+      if (!secret) return setAuthMsg('ابتدا کلید Google Authenticator را تنظیم کنید.');
+      if (!(await verifyTotp(secret, code))) return setAuthMsg('کد ۶ رقمی Google Authenticator نامعتبر است.');
+      const newSalt = crypto.randomUUID();
+      localStorage.setItem(AUTH_KEYS.salt, newSalt);
+      localStorage.setItem(AUTH_KEYS.hash, await sha256Hex(newSalt + ':' + newPass));
+      document.getElementById('forgotForm').reset();
+      setAuthMsg('رمز عبور با موفقیت تغییر کرد. اکنون وارد شوید.', true);
+      showAuthMode('login');
+    }
+    async function handleSaveTotpSecret(e) {
+      e.preventDefault();
+      const pass = document.getElementById('totpVerifyPass').value;
+      const secret = document.getElementById('totpSecretInput').value.trim().toUpperCase();
+      const code = document.getElementById('totpTestCode').value.trim();
+      const salt = localStorage.getItem(AUTH_KEYS.salt);
+      const savedHash = localStorage.getItem(AUTH_KEYS.hash);
+      if ((await sha256Hex(salt + ':' + pass)) !== savedHash) return setAuthMsg('رمز عبور فعلی اشتباه است.');
+      if (!(await verifyTotp(secret, code))) return setAuthMsg('کد تایید با کلید واردشده همخوانی ندارد.');
+      localStorage.setItem(AUTH_KEYS.totp, secret);
+      document.getElementById('setupTotpForm').reset();
+      setAuthMsg('کلید Google Authenticator با موفقیت ذخیره شد.', true);
+      showAuthMode('login');
+    }
 
     function toEnDigits(str) { return String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
     function parseNum(val) { const c = toEnDigits(val).replace(/,/g, '').replace(/[^\d.]/g, ''); return parseFloat(c) || 0; }
@@ -1466,21 +1736,14 @@
       const btn = document.getElementById('dockFabBtn');
       const isOpen = !menu.classList.contains('hidden');
       if (isOpen) closeFabMenu();
-      else {
-        menu.classList.remove('hidden');
-        bd.classList.remove('hidden');
-        btn.classList.add('open');
-      }
+      else { menu.classList.remove('hidden'); bd.classList.remove('hidden'); btn.classList.add('open'); }
     }
     function closeFabMenu() {
       document.getElementById('fabMenu').classList.add('hidden');
       document.getElementById('fabBackdrop').classList.add('hidden');
       document.getElementById('dockFabBtn').classList.remove('open');
     }
-    function openFromFab(tabId) {
-      closeFabMenu();
-      switchTab(tabId);
-    }
+    function openFromFab(tabId) { closeFabMenu(); switchTab(tabId); }
 
     /* ================== حافظه دائمی ================== */
     let purchases = JSON.parse(localStorage.getItem('cable_purchases_v1')) || [];
@@ -1530,7 +1793,6 @@
       return true;
     }
 
-    /* ================== پیشنهاد زنده ================== */
     function getAllKnownParties() {
       const map = new Map();
       if (ownerName && ownerName.trim()) map.set(ownerName.trim().toLowerCase(), { name: ownerName.trim(), tag: 'صاحب مغازه' });
@@ -1557,17 +1819,14 @@
     function pickAcItem(inputId, listId, value) { document.getElementById(inputId).value = value; document.getElementById(listId).classList.add('hidden'); }
     document.addEventListener('click', (e) => { if (!e.target.closest('.ac-wrap')) document.querySelectorAll('.ac-list').forEach(el => el.classList.add('hidden')); });
 
-    /* ================== ویرایش دریافت و پرداخت ================== */
     function setEditPayType(type) {
       document.getElementById('editPayType').value = type;
       document.getElementById('editPayBtnIn').className = 'pay-opt' + (type === 'in' ? ' active-in' : '');
       document.getElementById('editPayBtnOut').className = 'pay-opt' + (type === 'out' ? ' active-out' : '');
     }
     function openEditPayModal(id) {
-      const p = payments.find(x => x.id === id);
-      if (!p) return;
-      editingPayId = id;
-      setEditPayType(p.type || 'out');
+      const p = payments.find(x => x.id === id); if (!p) return;
+      editingPayId = id; setEditPayType(p.type || 'out');
       document.getElementById('editPayDate').value = toJalaliDisplay(p.date);
       document.getElementById('editPayParty').value = p.party || '';
       document.getElementById('editPayAmount').value = p.amount ? formatWithCommas(Math.round(Number(p.amount))) : '';
@@ -1579,39 +1838,28 @@
     }
     function closeEditPayModal() { editingPayId = null; document.getElementById('editPayModal').classList.add('hidden'); }
     function saveEditPayment() {
-      const p = payments.find(x => x.id === editingPayId);
-      if (!p) return;
+      const p = payments.find(x => x.id === editingPayId); if (!p) return;
       const party = document.getElementById('editPayParty').value.trim();
       const amount = parseNum(document.getElementById('editPayAmount').value);
       if (!party || amount <= 0) return alert('نام طرف حساب و مبلغ معتبر را وارد کنید.');
-
       p.type = document.getElementById('editPayType').value;
       p.date = document.getElementById('editPayDate').value.trim() || p.date;
-      p.party = party;
-      p.amount = amount;
+      p.party = party; p.amount = amount;
       p.category = document.getElementById('editPayCategory').value;
       p.method = document.getElementById('editPayMethod').value;
       p.ref = document.getElementById('editPayRef').value.trim();
       p.note = document.getElementById('editPayNote').value.trim();
-
-      ensureCustomerSaved(party);
-      saveLocal(); renderAll(); syncToSheet(); closeEditPayModal();
+      ensureCustomerSaved(party); saveLocal(); renderAll(); syncToSheet(); closeEditPayModal();
     }
     function deleteEditingPayment() {
-      if (!editingPayId) return;
-      if (!confirm('این تراکنش دریافت/پرداخت حذف شود؟')) return;
+      if (!editingPayId || !confirm('این تراکنش دریافت/پرداخت حذف شود؟')) return;
       payments = payments.filter(p => p.id !== editingPayId);
       saveLocal(); renderAll(); syncToSheet(); closeEditPayModal();
     }
 
-    /* ================== فاکتور خرید ================== */
     function addPurItemRow() { purDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '' }); renderPurDraftItems(); updatePurPreview(); }
     function removePurItemRow(idx) { if (purDraftItems.length <= 1) return; purDraftItems.splice(idx, 1); renderPurDraftItems(); updatePurPreview(); }
-    function updatePurDraft(idx, field, val) {
-      if (field === 'buyPrice') purDraftItems[idx][field] = formatWithCommas(val);
-      else purDraftItems[idx][field] = val;
-      updatePurPreview();
-    }
+    function updatePurDraft(idx, field, val) { purDraftItems[idx][field] = field === 'buyPrice' ? formatWithCommas(val) : val; updatePurPreview(); }
     function renderPurDraftItems() {
       document.getElementById('purItemsContainer').innerHTML = purDraftItems.map((it, i) => `
         <div class="tx-row-card">
@@ -1638,7 +1886,6 @@
       const number = document.getElementById('purNumber').value.trim() || String(nextPurNumber);
       const note = document.getElementById('purNote').value.trim();
       ensureCustomerSaved(supplier);
-
       let totalMeters = 0, totalBuy = 0;
       const items = purDraftItems.map(it => {
         const m = parseFloat(it.meters) || 0, bp = parseNum(it.buyPrice);
@@ -1647,21 +1894,17 @@
       });
       const summarySize = items.length === 1 ? items[0].size : `${items[0].size} (+${fmt(items.length - 1)} آیتم)`;
       purchases.unshift({ id: 'PUR-' + Date.now(), number, date, supplier, note, items, size: summarySize, meters: totalMeters, totalBuy, isPaid: false });
-
       const m = toEnDigits(number).match(/(\d+)/);
       nextPurNumber = m ? (parseInt(m[1], 10) + 1) : (nextPurNumber + 1);
       localStorage.setItem('cable_next_pur_num', String(nextPurNumber));
       purDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '' }];
-      e.target.reset();
-      document.getElementById('purDate').value = getTodayJalaliStr();
-      document.getElementById('purNumber').value = String(nextPurNumber);
+      e.target.reset(); document.getElementById('purDate').value = getTodayJalaliStr(); document.getElementById('purNumber').value = String(nextPurNumber);
       renderPurDraftItems(); updatePurPreview(); saveLocal(); renderAll(); syncToSheet();
       alert(`فاکتور خرید شماره ${number} ثبت شد.`);
     }
     function togglePurPaid(id) { const p = purchases.find(x => x.id === id); if (p) { p.isPaid = !p.isPaid; saveLocal(); renderAll(); syncToSheet(); } }
     function deletePurchase(id) { if (!confirm('این فاکتور خرید حذف شود؟')) return; purchases = purchases.filter(x => x.id !== id); selectedPurchaseIds.delete(id); editSelectedPurchaseIds.delete(id); saveLocal(); renderAll(); syncToSheet(); }
 
-    /* ================== اتصال چندتایی خرید به فروش ================== */
     function togglePickPurchase(id) { if (selectedPurchaseIds.has(id)) selectedPurchaseIds.delete(id); else selectedPurchaseIds.add(id); renderPurchasePicker(); updatePreview(); }
     function getSelectedPurchasesBuyTotal() { let sum = 0; purchases.forEach(p => { if (selectedPurchaseIds.has(p.id)) sum += Number(p.totalBuy) || 0; }); return sum; }
     function renderPurchasePicker() {
@@ -1679,7 +1922,6 @@
       document.getElementById('linkedPurSumLabel').textContent = fmt(getSelectedPurchasesBuyTotal()) + ' ریال';
     }
 
-    /* ================== ویرایش کامل فاکتور فروش ================== */
     function renderEditTxItems() {
       document.getElementById('editTxItemsContainer').innerHTML = editTxDraftItems.map((it, i) => `
         <div class="tx-row-card" style="margin-bottom:8px; padding:10px;">
@@ -1697,11 +1939,7 @@
     }
     function addEditTxItemRow() { editTxDraftItems.push({ size: '', meters: '', unit: 'متر', sellPrice: '' }); renderEditTxItems(); updateEditTxPreview(); }
     function removeEditTxItemRow(idx) { if (editTxDraftItems.length <= 1) return; editTxDraftItems.splice(idx, 1); renderEditTxItems(); updateEditTxPreview(); }
-    function updateEditTxItem(idx, field, val) {
-      if (field === 'sellPrice') editTxDraftItems[idx][field] = formatWithCommas(val);
-      else editTxDraftItems[idx][field] = val;
-      updateEditTxPreview();
-    }
+    function updateEditTxItem(idx, field, val) { editTxDraftItems[idx][field] = field === 'sellPrice' ? formatWithCommas(val) : val; updateEditTxPreview(); }
     function openEditTxModal(id) {
       const tx = transactions.find(t => t.id === id); if (!tx) return;
       editingTxId = id;
@@ -1711,25 +1949,19 @@
       document.getElementById('editTxLinkCode').value = tx.linkCode || '';
       document.getElementById('editTxNote').value = tx.note || '';
       document.getElementById('editPurPickerSearch').value = '';
-
       if (Array.isArray(tx.items) && tx.items.length > 0) {
-        editTxDraftItems = tx.items.map(it => ({
-          size: it.size || '', meters: it.meters !== undefined ? String(it.meters) : '',
-          unit: it.unit || 'متر', sellPrice: it.sellPrice ? formatWithCommas(Math.round(Number(it.sellPrice))) : ''
-        }));
+        editTxDraftItems = tx.items.map(it => ({ size: it.size || '', meters: it.meters !== undefined ? String(it.meters) : '', unit: it.unit || 'متر', sellPrice: it.sellPrice ? formatWithCommas(Math.round(Number(it.sellPrice))) : '' }));
       } else {
         const m = Number(tx.meters) || 1;
         const unitSell = m > 0 ? Math.round((Number(tx.sellTotal) || 0) / m) : 0;
         editTxDraftItems = [{ size: tx.size || '', meters: String(m), unit: 'متر', sellPrice: unitSell ? formatWithCommas(unitSell) : '' }];
       }
-
       editSelectedPurchaseIds = new Set();
       if (Array.isArray(tx.linkedPurchaseIds)) tx.linkedPurchaseIds.forEach(pid => { if (purchases.some(p => p.id === pid)) editSelectedPurchaseIds.add(pid); });
       else if (Array.isArray(tx.linkedPurchaseNumbers)) tx.linkedPurchaseNumbers.forEach(numStr => {
         const found = purchases.find(p => String(p.number).trim() === String(numStr).replace('#', '').trim());
         if (found) editSelectedPurchaseIds.add(found.id);
       });
-
       renderEditTxItems(); renderEditPurchasePicker(); updateEditTxPreview();
       document.getElementById('editTxModal').classList.remove('hidden');
     }
@@ -1765,7 +1997,6 @@
       tx.date = document.getElementById('editTxDate').value.trim() || tx.date;
       tx.linkCode = document.getElementById('editTxLinkCode').value.trim() || tx.linkCode;
       tx.note = document.getElementById('editTxNote').value.trim();
-
       let totalMeters = 0, sellTotal = 0;
       const updatedItems = editTxDraftItems.filter(it => (it.size || '').trim() !== '' || (parseFloat(it.meters) || 0) > 0).map(it => {
         const m = parseFloat(it.meters) || 0, sp = parseNum(it.sellPrice);
@@ -1776,19 +2007,16 @@
       tx.items = updatedItems; tx.meters = totalMeters;
       tx.size = updatedItems.length === 1 ? updatedItems[0].size : `${updatedItems[0].size} (+${fmt(updatedItems.length - 1)} آیتم)`;
       tx.sellTotal = sellTotal;
-
       const linkedNums = [], linkedIds = []; let buyTotal = 0;
       purchases.forEach(p => { if (editSelectedPurchaseIds.has(p.id)) { linkedIds.push(p.id); linkedNums.push('#' + p.number); buyTotal += Number(p.totalBuy) || 0; } });
       tx.linkedPurchaseIds = linkedIds; tx.linkedPurchaseNumbers = linkedNums; tx.buyTotal = buyTotal;
       tx.grossProfit = tx.sellTotal - buyTotal;
       tx.ownerShare10 = tx.grossProfit > 0 ? tx.grossProfit * OWNER_SHARE_RATE : 0;
       tx.netProfit = tx.grossProfit - tx.ownerShare10;
-
       saveLocal(); renderAll(); syncToSheet(); closeEditTxModal();
       alert(`فاکتور فروش #${tx.linkCode} به‌روزرسانی شد.`);
     }
 
-    /* ================== شمارنده‌های ترتیبی ================== */
     function syncSequentialCountersFromTx() {
       let maxInv = nextInvNumber - 1;
       transactions.forEach(t => { const m = String(t.linkCode || '').match(/(\d+)$/); if (m) { const n = parseInt(m[1], 10); if (!isNaN(n) && n > maxInv) maxInv = n; } });
@@ -1880,14 +2108,12 @@
     }
 
     function quickPayToParty(partyName, type, category) {
-      switchTab('payments');
-      setPayType(type);
+      switchTab('payments'); setPayType(type);
       document.getElementById('payParty').value = partyName;
       document.getElementById('payCategory').value = category;
       document.getElementById('payAmount').focus();
     }
 
-    /* ================== دریافت و پرداخت ================== */
     function setPayType(type) {
       document.getElementById('payType').value = type;
       document.getElementById('payBtnIn').className = 'pay-opt' + (type === 'in' ? ' active-in' : '');
@@ -1904,10 +2130,8 @@
       const ref = document.getElementById('payRef').value.trim();
       const note = document.getElementById('payNote').value.trim();
       if (!party || amount <= 0) return alert('نام طرف حساب و مبلغ معتبر را وارد کنید.');
-
       payments.unshift({ id: 'PAY-' + Date.now(), type, date, party, amount, category, method, ref, note });
-      ensureCustomerSaved(party);
-      e.target.reset(); document.getElementById('payDate').value = getTodayJalaliStr(); setPayType(type);
+      ensureCustomerSaved(party); e.target.reset(); document.getElementById('payDate').value = getTodayJalaliStr(); setPayType(type);
       saveLocal(); renderAll(); syncToSheet();
     }
     function deletePayment(id) { if (!confirm('این تراکنش حذف شود؟')) return; payments = payments.filter(p => p.id !== id); saveLocal(); renderAll(); syncToSheet(); }
@@ -1921,7 +2145,6 @@
       document.getElementById('payTotalOut').textContent = fmt(totalOut) + ' ریال';
       document.getElementById('payCountOut').textContent = fmt(cntOut) + ' تراکنش';
       document.getElementById('payNetBalance').textContent = fmt(totalIn - totalOut) + ' ریال';
-
       const list = payments.filter(p => {
         if (fType && p.type !== fType) return false;
         if (search && !(p.party || '').toLowerCase().includes(search) && !(p.category || '').toLowerCase().includes(search)) return false;
@@ -1944,14 +2167,9 @@
         </tr>`).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
     }
 
-    /* ================== ثبت فاکتور فروش ================== */
     function addTxItemRow() { txDraftItems.push({ size: '', meters: '', unit: 'متر', sellPrice: '' }); renderTxDraftItems(); updatePreview(); }
     function removeTxItemRow(idx) { if (txDraftItems.length <= 1) return; txDraftItems.splice(idx, 1); renderTxDraftItems(); updatePreview(); }
-    function updateTxDraft(idx, field, val) {
-      if (field === 'sellPrice') txDraftItems[idx][field] = formatWithCommas(val);
-      else txDraftItems[idx][field] = val;
-      updatePreview();
-    }
+    function updateTxDraft(idx, field, val) { txDraftItems[idx][field] = field === 'sellPrice' ? formatWithCommas(val) : val; updatePreview(); }
     function renderTxDraftItems() {
       document.getElementById('txItemsContainer').innerHTML = txDraftItems.map((it, i) => `
         <div class="tx-row-card">
@@ -1984,10 +2202,8 @@
       const jDate = document.getElementById('txDate').value.trim() || getTodayJalaliStr();
       const usedCode = document.getElementById('txLinkCode').value.trim() || String(nextInvNumber);
       const is10Paid = document.getElementById('txIs10Paid').checked;
-
       const linkedPurNums = [], linkedPurIds = []; let buyTotal = 0;
       purchases.forEach(p => { if (selectedPurchaseIds.has(p.id)) { linkedPurIds.push(p.id); linkedPurNums.push('#' + p.number); buyTotal += Number(p.totalBuy) || 0; } });
-
       let totalMeters = 0, sellTotal = 0;
       const items = txDraftItems.map(it => {
         const m = parseFloat(it.meters) || 0, sp = parseNum(it.sellPrice);
@@ -1996,15 +2212,13 @@
       });
       const grossProfit = sellTotal - buyTotal, ownerShare10 = grossProfit > 0 ? grossProfit * OWNER_SHARE_RATE : 0, netProfit = grossProfit - ownerShare10;
       const summarySize = items.length === 1 ? items[0].size : `${items[0].size} (+${fmt(items.length - 1)} آیتم)`;
-
       transactions.unshift({
         id: 'TX-' + Date.now(), date: jDate, customer, note, items, size: summarySize, meters: totalMeters,
         buyTotal, sellTotal, grossProfit, ownerShare10, netProfit,
         linkedPurchaseIds: linkedPurIds, linkedPurchaseNumbers: linkedPurNums,
         is10Paid, isBuyPaid: false, linkCode: usedCode
       });
-      selectedPurchaseIds.clear();
-      txDraftItems = [{ size: '', meters: '', unit: 'متر', sellPrice: '' }];
+      selectedPurchaseIds.clear(); txDraftItems = [{ size: '', meters: '', unit: 'متر', sellPrice: '' }];
       e.target.reset(); document.getElementById('txDate').value = getTodayJalaliStr();
       incrementSequentialCounters(usedCode); renderTxDraftItems(); renderPurchasePicker(); updatePreview(); renderAll(); syncToSheet();
       alert(`فاکتور فروش شماره ${usedCode} ثبت شد.`);
@@ -2015,13 +2229,11 @@
       const customer = document.getElementById('invCustomer').value.trim();
       if (!customer) return alert('نام مشتری را وارد کنید.');
       ensureCustomerSaved(customer, document.getElementById('invCustPhone').value.trim(), document.getElementById('invCustAddr').value.trim());
-
       document.getElementById('invType').value = 'فاکتور فروش';
       const usedInvCode = document.getElementById('invNumber').value.trim() || String(nextInvNumber);
       const usedDocCode = document.getElementById('invDocNum').value.trim() || String(nextDocNumber);
       const note = document.getElementById('invNote').value.trim();
       const jDate = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
-
       let totalQty = 0, sellTotal = 0;
       const items = invItems.map(it => {
         const qty = Number(it.qty) || 0, price = Number(it.price) || 0, disc = Number(it.disc) || 0;
@@ -2033,7 +2245,6 @@
       const discAmtInput = parseNum(document.getElementById('invDiscountAmt').value);
       const finalSellTotal = Math.max(0, sellTotal - Math.round(sellTotal * (discPct / 100)) - discAmtInput);
       const summarySize = items.length === 1 ? items[0].size : `${items[0].size} (+${fmt(items.length - 1)} آیتم)`;
-
       transactions.unshift({
         id: 'TX-' + Date.now(), date: jDate, customer, note, items, size: summarySize, meters: totalQty,
         buyTotal: 0, sellTotal: finalSellTotal, grossProfit: finalSellTotal,
@@ -2059,7 +2270,6 @@
       switchTab('invoice');
     }
 
-    /* ================== تنظیمات و بکاپ ================== */
     function openSettings() {
       document.getElementById('sheetUrlInput').value = sheetUrl;
       document.getElementById('sellerNameInput').value = sellerName;
@@ -2068,6 +2278,8 @@
       document.getElementById('sellerPhoneInput').value = sellerPhone;
       document.getElementById('sellerAddrInput').value = sellerAddr;
       document.getElementById('shabaInput').value = shabaNumber;
+      document.getElementById('authUserInput').value = localStorage.getItem(AUTH_KEYS.user) || 'kasra_admin';
+      document.getElementById('authNewPassInput').value = '';
       renderStampPreview();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
@@ -2084,7 +2296,7 @@
         ? `<img src="${stampDataUrl}" style="max-height:80px; border-radius:6px; border:1px solid var(--border); padding:4px;" /><br><button type="button" class="btn btn-danger" style="margin-top:6px;" onclick="clearStamp()">حذف مهر</button>`
         : `<span style="font-size:0.78rem; color:var(--muted);">هنوز مهری آپلود نشده است.</span>`;
     }
-    function saveSettings() {
+    async function saveSettings() {
       sheetUrl = document.getElementById('sheetUrlInput').value.trim();
       sellerName = document.getElementById('sellerNameInput').value.trim() || 'برق و صنعت کسری';
       sellerSub = document.getElementById('sellerSubInput').value.trim() || 'سیستم حسابداری پیشرفته';
@@ -2092,6 +2304,15 @@
       sellerPhone = document.getElementById('sellerPhoneInput').value.trim();
       sellerAddr = document.getElementById('sellerAddrInput').value.trim();
       shabaNumber = document.getElementById('shabaInput').value.trim();
+      const newUser = document.getElementById('authUserInput').value.trim();
+      const newPass = document.getElementById('authNewPassInput').value;
+      if (newUser) localStorage.setItem(AUTH_KEYS.user, newUser);
+      if (newPass) {
+        if (newPass.length < 6) return alert('رمز عبور جدید باید حداقل ۶ کاراکتر باشد.');
+        const salt = crypto.randomUUID();
+        localStorage.setItem(AUTH_KEYS.salt, salt);
+        localStorage.setItem(AUTH_KEYS.hash, await sha256Hex(salt + ':' + newPass));
+      }
       localStorage.setItem('cable_sheet_url', sheetUrl);
       localStorage.setItem('cable_seller_name', sellerName);
       localStorage.setItem('cable_seller_sub', sellerSub);
@@ -2220,94 +2441,37 @@
       const discAmtInput = parseNum(document.getElementById('invDiscountAmt').value);
       const invDateStr = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
       const timeFa = getPersianTime();
-
       let subtotalNoDisc = 0, totalQty = 0, totalItemDisc = 0;
       const rowsHtml = invItems.map((it, idx) => {
         const qty = Number(it.qty) || 0, price = Number(it.price) || 0, uDisc = Number(it.disc) || 0;
         const lineRaw = qty * price, lineDisc = qty * uDisc, lineFinal = Math.max(0, lineRaw - lineDisc);
         subtotalNoDisc += lineRaw; totalQty += qty; totalItemDisc += lineDisc;
-        return `
-          <tr>
-            <td style="text-align:center;">${fmt(idx + 1)}</td>
-            <td>${it.desc || '-'}</td>
-            <td style="text-align:center;">${fmt(qty)}</td>
-            <td style="text-align:center;">${it.unit || '-'}</td>
-            <td style="text-align:left;">${fmt(price)}</td>
-            <td style="text-align:left;">${uDisc > 0 ? fmt(uDisc) : '-'}</td>
-            <td style="text-align:left; font-weight:700;">${fmt(lineFinal)}</td>
-          </tr>`;
+        return `<tr><td style="text-align:center;">${fmt(idx + 1)}</td><td>${it.desc || '-'}</td><td style="text-align:center;">${fmt(qty)}</td><td style="text-align:center;">${it.unit || '-'}</td><td style="text-align:left;">${fmt(price)}</td><td style="text-align:left;">${uDisc > 0 ? fmt(uDisc) : '-'}</td><td style="text-align:left; font-weight:700;">${fmt(lineFinal)}</td></tr>`;
       }).join('') || `<tr><td colspan="7" style="text-align:center; color:#64748b;">ردیفی ثبت نشده است.</td></tr>`;
-
       const afterItemDisc = subtotalNoDisc - totalItemDisc;
       const invDiscountTotal = Math.round(afterItemDisc * (discPct / 100)) + discAmtInput;
       const allDiscounts = totalItemDisc + invDiscountTotal;
       const finalPayable = Math.max(0, subtotalNoDisc - allDiscounts);
       const payableWords = numberToPersianWords(finalPayable) + ' ریال';
-
       document.getElementById('invoicePreviewContainer').innerHTML = `
         <div class="inv-paper inv-modern">
-          <div class="inv-header-wrap">
-            <div class="inv-top-grid">
-              <div><div class="inv-brand-name">${sellerName}</div><div class="inv-brand-sub">${sellerSub}</div></div>
-              <div class="inv-doc-badge"><span>${type}</span></div>
-              <div class="inv-doc-meta">
-                <div>شماره فاکتور: <strong>${num}</strong></div>
-                <div>شماره سند: <strong>${docNum}</strong></div>
-                <div>تاریخ: <strong>${invDateStr}</strong> | ساعت: <strong>${timeFa}</strong></div>
-              </div>
-            </div>
-          </div>
+          <div class="inv-header-wrap"><div class="inv-top-grid">
+            <div><div class="inv-brand-name">${sellerName}</div><div class="inv-brand-sub">${sellerSub}</div></div>
+            <div class="inv-doc-badge"><span>${type}</span></div>
+            <div class="inv-doc-meta"><div>شماره فاکتور: <strong>${num}</strong></div><div>شماره سند: <strong>${docNum}</strong></div><div>تاریخ: <strong>${invDateStr}</strong> | ساعت: <strong>${timeFa}</strong></div></div>
+          </div></div>
           <div class="inv-body">
             <div class="inv-parties">
-              <div class="inv-party-box">
-                <div class="inv-party-title">اطلاعات فروشنده</div>
-                <div><strong>نام:</strong> ${sellerName}</div>
-                <div><strong>شماره تماس:</strong> <span dir="ltr">${sellerPhone || '-'}</span></div>
-                <div><strong>آدرس:</strong> ${sellerAddr || '-'}</div>
-              </div>
-              <div class="inv-party-box">
-                <div class="inv-party-title">اطلاعات خریدار</div>
-                <div><strong>نام:</strong> ${cust}</div>
-                <div><strong>شماره تماس:</strong> <span dir="ltr">${custPhone}</span></div>
-                <div><strong>آدرس:</strong> ${custAddr}</div>
-              </div>
+              <div class="inv-party-box"><div class="inv-party-title">اطلاعات فروشنده</div><div><strong>نام:</strong> ${sellerName}</div><div><strong>شماره تماس:</strong> <span dir="ltr">${sellerPhone || '-'}</span></div><div><strong>آدرس:</strong> ${sellerAddr || '-'}</div></div>
+              <div class="inv-party-box"><div class="inv-party-title">اطلاعات خریدار</div><div><strong>نام:</strong> ${cust}</div><div><strong>شماره تماس:</strong> <span dir="ltr">${custPhone}</span></div><div><strong>آدرس:</strong> ${custAddr}</div></div>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:40px; text-align:center;">#</th>
-                  <th>نام کالا / خدمات</th>
-                  <th style="width:68px; text-align:center;">مقدار</th>
-                  <th style="width:62px; text-align:center;">واحد</th>
-                  <th style="width:115px; text-align:left;">مبلغ واحد (ریال)</th>
-                  <th style="width:92px; text-align:left;">تخفیف واحد</th>
-                  <th style="width:130px; text-align:left;">مبلغ کل پس از کسر تخفیف</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-            <div class="inv-summary-strip">
-              <span>جمع اقلام: <b>${fmt(invItems.length)}</b></span>
-              <span>جمع مقدار: <b>${fmt(totalQty)}</b></span>
-              <span>جمع کل بدون تخفیف: <b>${fmt(subtotalNoDisc)} ریال</b></span>
-              <span>جمع تخفیف‌ها: <b>${fmt(allDiscounts)} ریال</b></span>
-            </div>
+            <table><thead><tr><th style="width:40px; text-align:center;">#</th><th>نام کالا / خدمات</th><th style="width:68px; text-align:center;">مقدار</th><th style="width:62px; text-align:center;">واحد</th><th style="width:115px; text-align:left;">مبلغ واحد (ریال)</th><th style="width:92px; text-align:left;">تخفیف واحد</th><th style="width:130px; text-align:left;">مبلغ کل پس از کسر تخفیف</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+            <div class="inv-summary-strip"><span>جمع اقلام: <b>${fmt(invItems.length)}</b></span><span>جمع مقدار: <b>${fmt(totalQty)}</b></span><span>جمع کل بدون تخفیف: <b>${fmt(subtotalNoDisc)} ریال</b></span><span>جمع تخفیف‌ها: <b>${fmt(allDiscounts)} ریال</b></span></div>
             <div class="inv-bottom-grid">
-              <div class="inv-words-box">
-                <div><strong>مبلغ به حروف:</strong> ${payableWords}</div>
-                ${shabaNumber ? `<div style="margin-top:6px;"><strong>شماره شبا:</strong> <span dir="ltr" style="font-family:monospace; font-weight:700;">${shabaNumber}</span></div>` : ''}
-                ${note ? `<div style="margin-top:6px; font-size:0.78rem;"><strong>توضیحات:</strong> ${note}</div>` : ''}
-              </div>
-              <div class="inv-totals-card">
-                <div class="inv-totals-line"><span>جمع کل</span><span>${fmt(subtotalNoDisc - totalItemDisc)} ریال</span></div>
-                <div class="inv-totals-line"><span>تخفیف فاکتور ${discPct > 0 ? `(${discPct}٪)` : ''}</span><span>${fmt(invDiscountTotal)} ریال</span></div>
-                <div class="inv-totals-line inv-totals-final"><span>قابل پرداخت</span><span>${fmt(finalPayable)} ریال</span></div>
-              </div>
+              <div class="inv-words-box"><div><strong>مبلغ به حروف:</strong> ${payableWords}</div>${shabaNumber ? `<div style="margin-top:6px;"><strong>شماره شبا:</strong> <span dir="ltr" style="font-family:monospace; font-weight:700;">${shabaNumber}</span></div>` : ''}${note ? `<div style="margin-top:6px; font-size:0.78rem;"><strong>توضیحات:</strong> ${note}</div>` : ''}</div>
+              <div class="inv-totals-card"><div class="inv-totals-line"><span>جمع کل</span><span>${fmt(subtotalNoDisc - totalItemDisc)} ریال</span></div><div class="inv-totals-line"><span>تخفیف فاکتور ${discPct > 0 ? `(${discPct}٪)` : ''}</span><span>${fmt(invDiscountTotal)} ریال</span></div><div class="inv-totals-line inv-totals-final"><span>قابل پرداخت</span><span>${fmt(finalPayable)} ریال</span></div></div>
             </div>
-            <div class="inv-signs">
-              <div class="inv-sign-box">امضاء خریدار</div>
-              <div class="inv-sign-box">مهر و امضاء فروشنده${stampDataUrl ? `<img src="${stampDataUrl}" alt="مهر" />` : `<div style="height:60px;"></div>`}</div>
-            </div>
+            <div class="inv-signs"><div class="inv-sign-box">امضاء خریدار</div><div class="inv-sign-box">مهر و امضاء فروشنده${stampDataUrl ? `<img src="${stampDataUrl}" alt="مهر" />` : `<div style="height:60px;"></div>`}</div></div>
           </div>
         </div>`;
     }
@@ -2315,24 +2479,18 @@
     function closeImgPreviewModal() { document.getElementById('imgPreviewModal').classList.add('hidden'); }
     async function downloadInvoiceImage() {
       const paper = document.querySelector('#invoicePreviewContainer .inv-paper');
-      if (!paper) return alert('ابتدا پیش‌فاکتور یا فاکتور را ایجاد کنید.');
-      if (typeof html2canvas === 'undefined') return alert('کتابخانه تبدیل به عکس لود نشده است.');
-
+      if (!paper || typeof html2canvas === 'undefined') return alert('امکان تولید عکس در حال حاضر نیست.');
       const type = (document.getElementById('invType').value || 'invoice').trim().replace(/\s+/g, '-');
       const num = (document.getElementById('invNumber').value || '1').trim();
       const fileName = `${type}-${num}.png`;
-
       const clone = paper.cloneNode(true);
-      clone.classList.add('export-mode');
-      clone.style.position = 'fixed'; clone.style.left = '-9999px'; clone.style.top = '0'; clone.style.zIndex = '-1';
+      clone.classList.add('export-mode'); clone.style.position = 'fixed'; clone.style.left = '-9999px'; clone.style.top = '0'; clone.style.zIndex = '-1';
       document.body.appendChild(clone);
-
       try {
         const canvas = await html2canvas(clone, { scale: 2, width: 860, windowWidth: 1000, useCORS: true, backgroundColor: '#ffffff', logging: false });
         document.body.removeChild(clone);
         const dataUrl = canvas.toDataURL('image/png');
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        if (isIOS) {
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
           document.getElementById('imgPreviewElement').src = dataUrl;
           const dl = document.getElementById('imgDownloadLink'); dl.href = dataUrl; dl.download = fileName;
           document.getElementById('imgPreviewModal').classList.remove('hidden');
@@ -2352,48 +2510,17 @@
       const box = document.getElementById('salesLineChartBox');
       const [ty, tm] = getTodayJalaliArr();
       const months = [];
-      for (let i = 5; i >= 0; i--) {
-        let m = tm - i, y = ty;
-        while (m <= 0) { m += 12; y--; }
-        months.push({ y, m, label: J_MONTHS[m - 1], sum: 0 });
-      }
-      transactions.forEach(t => {
-        const [jy, jm] = toJalaliDisplay(t.date).split('/').map(Number);
-        const found = months.find(x => x.y === jy && x.m === jm);
-        if (found) found.sum += Number(t.sellTotal) || 0;
-      });
+      for (let i = 5; i >= 0; i--) { let m = tm - i, y = ty; while (m <= 0) { m += 12; y--; } months.push({ y, m, label: J_MONTHS[m - 1], sum: 0 }); }
+      transactions.forEach(t => { const [jy, jm] = toJalaliDisplay(t.date).split('/').map(Number); const found = months.find(x => x.y === jy && x.m === jm); if (found) found.sum += Number(t.sellTotal) || 0; });
       const maxVal = Math.max(1, ...months.map(x => x.sum));
       const W = 620, H = 200, padL = 48, padR = 24, padT = 24, padB = 34;
       const chartW = W - padL - padR, chartH = H - padT - padB;
-      const pts = months.map((x, idx) => {
-        const px = padL + (chartW * idx) / 5;
-        const py = padT + chartH - (x.sum / maxVal) * chartH;
-        return { ...x, px, py };
-      });
+      const pts = months.map((x, idx) => ({ ...x, px: padL + (chartW * idx) / 5, py: padT + chartH - (x.sum / maxVal) * chartH }));
       const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.px.toFixed(1)},${p.py.toFixed(1)}`).join(' ');
       const areaPath = `${linePath} L${pts[pts.length-1].px.toFixed(1)},${padT+chartH} L${pts[0].px.toFixed(1)},${padT+chartH} Z`;
-      const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
-        const y = padT + chartH * (1 - f);
-        return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4,4"/>
-                <text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#64748b">${fmtShort(maxVal*f)}</text>`;
-      }).join('');
-      const dots = pts.map(p => `
-        <circle cx="${p.px}" cy="${p.py}" r="5" fill="#fff" stroke="#0e1c36" stroke-width="3">
-          <title>${p.label}: ${fmt(p.sum)} ریال</title>
-        </circle>
-        <text x="${p.px}" y="${H-10}" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">${p.label}</text>
-      `).join('');
-
-      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:100%;">
-        <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1a2f56" stop-opacity="0.28"/>
-          <stop offset="100%" stop-color="#1a2f56" stop-opacity="0.02"/>
-        </linearGradient></defs>
-        ${gridLines}
-        <path d="${areaPath}" fill="url(#areaGrad)"/>
-        <path d="${linePath}" fill="none" stroke="#0e1c36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        ${dots}
-      </svg>`;
+      const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => { const y = padT + chartH * (1 - f); return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4,4"/><text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#64748b">${fmtShort(maxVal*f)}</text>`; }).join('');
+      const dots = pts.map(p => `<circle cx="${p.px}" cy="${p.py}" r="5" fill="#fff" stroke="#0e1c36" stroke-width="3"><title>${p.label}: ${fmt(p.sum)} ریال</title></circle><text x="${p.px}" y="${H-10}" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">${p.label}</text>`).join('');
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:100%;"><defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a2f56" stop-opacity="0.28"/><stop offset="100%" stop-color="#1a2f56" stop-opacity="0.02"/></linearGradient></defs>${gridLines}<path d="${areaPath}" fill="url(#areaGrad)"/><path d="${linePath}" fill="none" stroke="#0e1c36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
     }
 
     function renderExpenseDonut() {
@@ -2417,22 +2544,8 @@
         const el = `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="20" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}"/>`;
         offset += len; return el;
       }).join('') : `<circle cx="70" cy="70" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="20"/>`;
-
-      const legend = entries.map(([k, v], i) => `
-        <div class="legend-item">
-          <div><span class="legend-dot" style="background:${colors[i]};"></span>${k}</div>
-          <strong>${grand > 0 ? Math.round((v / grand) * 100) + '٪' : '۰٪'}</strong>
-        </div>`).join('');
-
-      box.innerHTML = `
-        <div class="donut-legend">${legend}</div>
-        <div style="position:relative; width:136px; height:136px; flex-shrink:0;">
-          <svg viewBox="0 0 140 140" style="width:136px; height:136px; transform:rotate(-90deg);">${slices}</svg>
-          <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
-            <strong style="font-size:0.95rem; color:var(--navy-deep);">${fmtShort(grand)}</strong>
-            <span style="font-size:0.64rem; color:var(--muted);">کل هزینه</span>
-          </div>
-        </div>`;
+      const legend = entries.map(([k, v], i) => `<div class="legend-item"><div><span class="legend-dot" style="background:${colors[i]};"></span>${k}</div><strong>${grand > 0 ? Math.round((v / grand) * 100) + '٪' : '۰٪'}</strong></div>`).join('');
+      box.innerHTML = `<div class="donut-legend">${legend}</div><div style="position:relative; width:136px; height:136px; flex-shrink:0;"><svg viewBox="0 0 140 140" style="width:136px; height:136px; transform:rotate(-90deg);">${slices}</svg><div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;"><strong style="font-size:0.95rem; color:var(--navy-deep);">${fmtShort(grand)}</strong><span style="font-size:0.64rem; color:var(--muted);">کل هزینه</span></div></div>`;
     }
 
     function renderAll() {
@@ -2440,27 +2553,19 @@
       const dashPur = purchases.filter(p => isInDashRange(p.date));
       const dashPayOut = payments.filter(p => p.type === 'out' && isInDashRange(p.date));
       const dashPayIn = payments.filter(p => p.type === 'in' && isInDashRange(p.date));
-
       const fYear = document.getElementById('reportJYear').value;
       const fMonth = document.getElementById('reportJMonth').value;
-      const filteredTx = transactions.filter(t => {
-        const [jy, jm] = toJalaliDisplay(t.date).split('/');
-        if (fYear && jy !== fYear) return false;
-        if (fMonth && jm !== fMonth) return false;
-        return true;
-      });
+      const filteredTx = transactions.filter(t => { const [jy, jm] = toJalaliDisplay(t.date).split('/'); if (fYear && jy !== fYear) return false; if (fMonth && jm !== fMonth) return false; return true; });
       const monthlyProfit = filteredTx.reduce((s, t) => s + Number(t.netProfit || 0), 0);
       const totalRevenueAll = transactions.reduce((s, t) => s + Number(t.sellTotal || 0), 0);
       const dashRevenue = dashTx.reduce((s, t) => s + Number(t.sellTotal || 0), 0);
       const dashNetProfit = dashTx.reduce((s, t) => s + Number(t.netProfit || 0), 0);
       const dashExpenses = dashPur.reduce((s, p) => s + Number(p.totalBuy || 0), 0) + dashPayOut.reduce((s, p) => s + Number(p.amount || 0), 0);
       const dashTotalIn = dashPayIn.reduce((s, p) => s + Number(p.amount || 0), 0);
-
       let unpaid10All = 0, paid10All = 0;
       transactions.forEach(t => { if (t.is10Paid) paid10All += Number(t.ownerShare10 || 0); else unpaid10All += Number(t.ownerShare10 || 0); });
       const total10All = paid10All + unpaid10All;
       const pct10 = total10All > 0 ? Math.round((paid10All / total10All) * 100) : 0;
-
       const allParties = getAllKnownParties().map(p => p.name);
       let totalReceivables = 0;
       const partyRows = allParties.map(name => {
@@ -2474,7 +2579,6 @@
         if (remain > 0) totalReceivables += remain;
         return { name, count: cTx.length, totalSell, totalBuyFromParty, totalIn, totalOut, remain };
       });
-
       document.getElementById('heroTxCount').textContent = `${fmt(dashTx.length)} فاکتور فروش`;
       document.getElementById('heroPurCount').textContent = `${fmt(dashPur.length)} فاکتور خرید`;
       document.getElementById('heroUnpaid10Pill').textContent = `${fmt(unpaid10All)} ریال`;
@@ -2482,163 +2586,72 @@
       document.getElementById('hero10Bar').style.width = pct10 + '%';
       document.getElementById('stepReviewStatus').textContent = unpaid10All === 0 ? '✓ تسویه ۱۰٪' : '○ تسویه ۱۰٪';
       document.getElementById('stepReviewStatus').classList.toggle('done', unpaid10All === 0);
-
       const reviewItems = [];
-      transactions.filter(t => !t.is10Paid && Number(t.ownerShare10 || 0) > 0).slice(0, 3).forEach(t => {
-        reviewItems.push({ title: `۱۰٪ فاکتور #${t.linkCode}`, sub: `${t.customer} • ${fmt(t.ownerShare10)} ریال`, tab: 'transactions' });
-      });
-      purchases.filter(p => !p.isPaid).slice(0, 2).forEach(p => {
-        reviewItems.push({ title: `خرید تسویه‌نشده #${p.number}`, sub: `${p.supplier} • ${fmt(p.totalBuy)} ریال`, tab: 'purchases' });
-      });
+      transactions.filter(t => !t.is10Paid && Number(t.ownerShare10 || 0) > 0).slice(0, 3).forEach(t => reviewItems.push({ title: `۱۰٪ فاکتور #${t.linkCode}`, sub: `${t.customer} • ${fmt(t.ownerShare10)} ریال`, tab: 'transactions' }));
+      purchases.filter(p => !p.isPaid).slice(0, 2).forEach(p => reviewItems.push({ title: `خرید تسویه‌نشده #${p.number}`, sub: `${p.supplier} • ${fmt(p.totalBuy)} ریال`, tab: 'purchases' }));
       document.getElementById('heroReviewBadge').textContent = `${fmt(reviewItems.length)} مورد باز`;
       document.getElementById('reviewCountBadge').textContent = fmt(reviewItems.length);
-      document.getElementById('reviewItemsList').innerHTML = reviewItems.map(r => `
-        <div class="review-item" onclick="switchTab('${r.tab}')">
-          <div class="review-ico">!</div>
-          <div class="review-info"><strong>${r.title}</strong><span>${r.sub}</span></div>
-          <span class="badge badge-unpaid">بررسی</span>
-        </div>`).join('') || `<div style="text-align:center; color:var(--green); font-size:0.82rem; padding:12px;">همه موارد تسویه و بررسی شده‌اند ✓</div>`;
-
+      document.getElementById('reviewItemsList').innerHTML = reviewItems.map(r => `<div class="review-item" onclick="switchTab('${r.tab}')"><div class="review-ico">!</div><div class="review-info"><strong>${r.title}</strong><span>${r.sub}</span></div><span class="badge badge-unpaid">بررسی</span></div>`).join('') || `<div style="text-align:center; color:var(--green); font-size:0.82rem; padding:12px;">همه موارد تسویه و بررسی شده‌اند ✓</div>`;
       document.getElementById('dashTotalSales').textContent = fmt(dashRevenue) + ' ریال';
       document.getElementById('dashSalesTrend').textContent = `${fmt(dashTx.length)} فاکتور فروش ثبت‌شده`;
       document.getElementById('dashTotalExpenses').textContent = fmt(dashExpenses) + ' ریال';
       document.getElementById('dashExpTrend').textContent = `${fmt(dashPur.length)} فاکتور خرید`;
       document.getElementById('dashNetProfit').textContent = fmt(dashNetProfit) + ' ریال';
       document.getElementById('dashReceivables').textContent = fmt(totalReceivables) + ' ریال';
-
       const gaugeRatio = dashRevenue > 0 ? Math.min(100, Math.round((dashTotalIn / dashRevenue) * 100)) : 0;
       document.getElementById('dashGaugePct').textContent = gaugeRatio + '%';
       const arcLen = 157, arcOff = arcLen - (arcLen * gaugeRatio / 100);
       document.getElementById('dashGaugeWrap').innerHTML = `<svg viewBox="0 0 120 70" width="100%" height="100%"><path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round"/><path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#0e1c36" stroke-width="11" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${arcOff}"/></svg>`;
-
-      renderSalesLineChart();
-      renderExpenseDonut();
-
+      renderSalesLineChart(); renderExpenseDonut();
       const mergedRecent = [
         ...transactions.map(t => ({ date: toJalaliDisplay(t.date), badge: 'فاکتور فروش', cls: 'badge-sale', desc: `فاکتور #${t.linkCode} - ${t.customer}`, amount: `+${fmt(t.sellTotal)}`, color: 'text-blue' })),
         ...payments.map(p => ({ date: toJalaliDisplay(p.date), badge: p.type === 'in' ? 'دریافت' : 'پرداخت', cls: p.type === 'in' ? 'badge-paid' : 'badge-unpaid', desc: `${p.type === 'in' ? 'دریافت از' : 'پرداخت به'} ${p.party}`, amount: `${p.type === 'in' ? '+' : '-'}${fmt(p.amount)}`, color: p.type === 'in' ? 'text-green' : 'text-red' }))
       ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-      document.getElementById('recentTxBody').innerHTML = mergedRecent.map(r => `
-        <tr>
-          <td>${r.date}</td>
-          <td><span class="badge ${r.cls}">${r.badge}</span></td>
-          <td>${r.desc}</td>
-          <td class="${r.color}" dir="ltr" style="text-align:left;"><strong>${r.amount}</strong></td>
-        </tr>`).join('') || '<tr><td colspan="4" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
-
+      document.getElementById('recentTxBody').innerHTML = mergedRecent.map(r => `<tr><td>${r.date}</td><td><span class="badge ${r.cls}">${r.badge}</span></td><td>${r.desc}</td><td class="${r.color}" dir="ltr" style="text-align:left;"><strong>${r.amount}</strong></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
       const ownerClean = (ownerName || '').trim().toLowerCase();
-      const ownerDirectPurchases = purchases
-        .filter(p => (p.supplier || '').trim().toLowerCase() === ownerClean)
-        .reduce((s, p) => s + Number(p.totalBuy || 0), 0);
+      const ownerDirectPurchases = purchases.filter(p => (p.supplier || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.totalBuy || 0), 0);
       const allTxBuy = transactions.reduce((s, t) => s + Number(t.buyTotal || 0), 0);
       const ownerTotalBuy = Math.max(ownerDirectPurchases, allTxBuy);
-      const ownerPaid = payments
-        .filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === ownerClean)
-        .reduce((s, p) => s + Number(p.amount || 0), 0);
-      const ownerReceived = payments
-        .filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === ownerClean)
-        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const ownerPaid = payments.filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const ownerReceived = payments.filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.amount || 0), 0);
       const ownerBalanceDue = (ownerTotalBuy + unpaid10All + ownerReceived) - ownerPaid;
-
       document.getElementById('repMonthlyProfit').textContent = fmt(monthlyProfit) + ' ریال';
       document.getElementById('repMonthlySub').textContent = `${fmt(filteredTx.length)} فاکتور در این بازه`;
       document.getElementById('repTotalRevenue').textContent = fmt(totalRevenueAll) + ' ریال';
       document.getElementById('repTotalRevenueSub').textContent = `مجموع ${fmt(transactions.length)} فاکتور`;
       document.getElementById('repUnpaid10').textContent = fmt(unpaid10All) + ' ریال';
       document.getElementById('repPaid10Sub').textContent = 'پرداخت‌شده: ' + fmt(paid10All) + ' ریال';
-
-      document.getElementById('repOwnerName').textContent = ownerName;
-      document.getElementById('repOwnerBtnName').textContent = ownerName;
+      document.getElementById('repOwnerName').textContent = ownerName; document.getElementById('repOwnerBtnName').textContent = ownerName;
       document.getElementById('ownerTotalBuy').textContent = fmt(ownerTotalBuy) + ' ریال';
       document.getElementById('ownerUnpaid10').textContent = fmt(unpaid10All) + ' ریال';
       document.getElementById('ownerTotalPaid').textContent = fmt(ownerPaid) + ' ریال';
-
       const ownerBalEl = document.getElementById('ownerBalanceDue');
-      if (ownerBalanceDue > 0) {
-        ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال (بدهکار)';
-        ownerBalEl.className = 'text-red';
-      } else if (ownerBalanceDue < 0) {
-        ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال (بستانکار)';
-        ownerBalEl.className = 'text-green';
-      } else {
-        ownerBalEl.textContent = 'تسویه ✓';
-        ownerBalEl.className = 'text-green';
-      }
-
-      document.getElementById('purchasesTableBody').innerHTML = purchases.filter(p => !globalQuery || String(p.number).toLowerCase().includes(globalQuery) || (p.supplier || '').toLowerCase().includes(globalQuery)).map(p => `
-        <tr>
-          <td><span class="badge badge-code">#${p.number}</span></td>
-          <td><strong>${toJalaliDisplay(p.date)}</strong></td>
-          <td><strong>${p.supplier}</strong></td>
-          <td>${p.size}</td>
-          <td>${fmt(p.meters)}</td>
-          <td class="text-blue"><strong>${fmt(p.totalBuy)}</strong></td>
-          <td><span class="badge ${p.isPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="togglePurPaid('${p.id}')">${p.isPaid ? 'تسویه شد' : 'پرداخت‌نشده'}</span></td>
-          <td><button class="btn btn-danger" onclick="deletePurchase('${p.id}')">حذف</button></td>
-        </tr>`).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--muted);">هنوز فاکتور خریدی ثبت نشده است.</td></tr>';
-
+      if (ownerBalanceDue > 0) { ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال (بدهکار)'; ownerBalEl.className = 'text-red'; }
+      else if (ownerBalanceDue < 0) { ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال (بستانکار)'; ownerBalEl.className = 'text-green'; }
+      else { ownerBalEl.textContent = 'تسویه ✓'; ownerBalEl.className = 'text-green'; }
+      document.getElementById('purchasesTableBody').innerHTML = purchases.filter(p => !globalQuery || String(p.number).toLowerCase().includes(globalQuery) || (p.supplier || '').toLowerCase().includes(globalQuery)).map(p => `<tr><td><span class="badge badge-code">#${p.number}</span></td><td><strong>${toJalaliDisplay(p.date)}</strong></td><td><strong>${p.supplier}</strong></td><td>${p.size}</td><td>${fmt(p.meters)}</td><td class="text-blue"><strong>${fmt(p.totalBuy)}</strong></td><td><span class="badge ${p.isPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="togglePurPaid('${p.id}')">${p.isPaid ? 'تسویه شد' : 'پرداخت‌نشده'}</span></td><td><button class="btn btn-danger" onclick="deletePurchase('${p.id}')">حذف</button></td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--muted);">هنوز فاکتور خریدی ثبت نشده است.</td></tr>';
       document.getElementById('repCustomersBody').innerHTML = partyRows.filter(p => !globalQuery || p.name.toLowerCase().includes(globalQuery)).map(p => {
         const safeName = p.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        return `
-          <tr>
-            <td><strong>${p.name}</strong></td>
-            <td>${fmt(p.count)} فاکتور</td>
-            <td class="text-blue">${fmt(p.totalSell)}</td>
-            <td class="text-navy">${fmt(p.totalBuyFromParty)}</td>
-            <td class="text-green">${fmt(p.totalIn)}</td>
-            <td class="text-red">${fmt(p.totalOut)}</td>
-            <td class="${p.remain > 0 ? 'text-red' : (p.remain < 0 ? 'text-blue' : 'text-green')}">
-              <strong>${p.remain > 0 ? fmt(p.remain) + ' ریال بدهکار' : (p.remain < 0 ? fmt(Math.abs(p.remain)) + ' ریال بستانکار' : 'تسویه ✓')}</strong>
-            </td>
-            <td style="display:flex; gap:6px;">
-              <button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">+ دریافت</button>
-              <button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','مواد اولیه')">+ پرداخت</button>
-            </td>
-          </tr>`;
+        return `<tr><td><strong>${p.name}</strong></td><td>${fmt(p.count)} فاکتور</td><td class="text-blue">${fmt(p.totalSell)}</td><td class="text-navy">${fmt(p.totalBuyFromParty)}</td><td class="text-green">${fmt(p.totalIn)}</td><td class="text-red">${fmt(p.totalOut)}</td><td class="${p.remain > 0 ? 'text-red' : (p.remain < 0 ? 'text-blue' : 'text-green')}"><strong>${p.remain > 0 ? fmt(p.remain) + ' ریال بدهکار' : (p.remain < 0 ? fmt(Math.abs(p.remain)) + ' ریال بستانکار' : 'تسویه ✓')}</strong></td><td style="display:flex; gap:6px;"><button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">+ دریافت</button><button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','مواد اولیه')">+ پرداخت</button></td></tr>`;
       }).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--muted);">هنوز مشتری ثبت نشده است.</td></tr>';
-
       document.getElementById('customersTableBody').innerHTML = customers.filter(c => !globalQuery || c.name.toLowerCase().includes(globalQuery)).map(c => {
         const count = transactions.filter(t => (t.customer || '').trim().toLowerCase() === c.name.trim().toLowerCase()).length;
         const safeName = c.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        return `<tr>
-          <td><strong>${c.name}</strong></td><td dir="ltr">${c.phone || '-'}</td><td style="color:var(--muted);">${c.note || '-'}</td><td>${fmt(count)} فاکتور</td>
-          <td style="display:flex; gap:6px;">
-            <button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">↓ دریافت</button>
-            <button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','مواد اولیه')">↑ پرداخت</button>
-          </td>
-          <td><button class="btn btn-danger" onclick="deleteCustomer('${safeName}')">حذف</button></td>
-        </tr>`;
+        return `<tr><td><strong>${c.name}</strong></td><td dir="ltr">${c.phone || '-'}</td><td style="color:var(--muted);">${c.note || '-'}</td><td>${fmt(count)} فاکتور</td><td style="display:flex; gap:6px;"><button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">↓ دریافت</button><button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','مواد اولیه')">↑ پرداخت</button></td><td><button class="btn btn-danger" onclick="deleteCustomer('${safeName}')">حذف</button></td></tr>`;
       }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">هنوز مشتری ذخیره نشده است.</td></tr>';
-
       document.getElementById('txTableBody').innerHTML = transactions.filter(t => !globalQuery || (t.customer || '').toLowerCase().includes(globalQuery) || String(t.linkCode).toLowerCase().includes(globalQuery) || (t.size || '').toLowerCase().includes(globalQuery)).map(t => {
         const linkedStr = (Array.isArray(t.linkedPurchaseNumbers) && t.linkedPurchaseNumbers.length > 0) ? t.linkedPurchaseNumbers.join(' ، ') : 'بدون لینک';
-        return `
-          <tr>
-            <td><span class="badge badge-code">${t.linkCode}</span></td>
-            <td><span style="color:var(--navy-soft); font-size:0.78rem;">${linkedStr}</span></td>
-            <td><strong>${toJalaliDisplay(t.date)}</strong></td>
-            <td><strong>${t.customer}</strong></td>
-            <td>${t.size}</td>
-            <td>${fmt(t.meters)}</td>
-            <td>${fmt(t.buyTotal)}</td>
-            <td>${fmt(t.sellTotal)}</td>
-            <td class="text-red">${fmt(t.ownerShare10)}</td>
-            <td class="text-green"><strong>${fmt(t.netProfit)}</strong></td>
-            <td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td>
-            <td><span class="badge ${t.is10Paid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','is10Paid')">${t.is10Paid ? 'زده شد ✓' : 'زده نشده'}</span></td>
-            <td style="display:flex; gap:5px;">
-              <button class="btn btn-sm btn-blue" onclick="openEditTxModal('${t.id}')">ویرایش / لینک خرید</button>
-              <button class="btn btn-sm btn-outline" onclick="openTxInInvoice('${t.id}')">🖨️ چاپ</button>
-              <button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button>
-            </td>
-          </tr>`;
+        return `<tr><td><span class="badge badge-code">${t.linkCode}</span></td><td><span style="color:var(--navy-soft); font-size:0.78rem;">${linkedStr}</span></td><td><strong>${toJalaliDisplay(t.date)}</strong></td><td><strong>${t.customer}</strong></td><td>${t.size}</td><td>${fmt(t.meters)}</td><td>${fmt(t.buyTotal)}</td><td>${fmt(t.sellTotal)}</td><td class="text-red">${fmt(t.ownerShare10)}</td><td class="text-green"><strong>${fmt(t.netProfit)}</strong></td><td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td><td><span class="badge ${t.is10Paid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','is10Paid')">${t.is10Paid ? 'زده شد ✓' : 'زده نشده'}</span></td><td style="display:flex; gap:5px;"><button class="btn btn-sm btn-blue" onclick="openEditTxModal('${t.id}')">ویرایش / لینک خرید</button><button class="btn btn-sm btn-outline" onclick="openTxInInvoice('${t.id}')">🖨️ چاپ</button><button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button></td></tr>`;
       }).join('') || '<tr><td colspan="13" style="text-align:center; color:var(--muted);">هنوز فاکتوری ثبت نشده است.</td></tr>';
-
-      renderPurchasePicker();
-      renderPayments();
+      renderPurchasePicker(); renderPayments();
     }
 
-    init();
+    (async function bootAuth() {
+      await ensureDefaultAuthInitialized();
+      if (sessionStorage.getItem(AUTH_KEYS.session) === '1') {
+        unlockAppUI();
+      }
+    })();
   </script>
 </body>
 </html>
