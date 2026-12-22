@@ -28,7 +28,7 @@
       --red-soft: #fdecef;
       --radius-lg: 22px;
       --radius: 16px;
-      --shadow: 0 8px 26px rgba(15, 23, 42, 0.045);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.055);
     }
 
     * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
@@ -46,30 +46,32 @@
       inset: 0;
       z-index: 9999;
       background:
-        radial-gradient(circle at 75% 20%, rgba(59, 130, 246, 0.28), transparent 45%),
-        radial-gradient(circle at 18% 82%, rgba(99, 102, 241, 0.18), transparent 42%),
+        radial-gradient(circle at 75% 20%, rgba(59, 130, 246, 0.32), transparent 45%),
+        radial-gradient(circle at 18% 82%, rgba(16, 185, 129, 0.16), transparent 42%),
         linear-gradient(135deg, #070f20 0%, #0e1c36 60%, #1a2f56 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
+      overflow-y: auto;
     }
     .auth-card {
       width: 100%;
-      max-width: 420px;
-      background: #ffffff;
+      max-width: 455px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(14px);
       color: var(--text);
       border-radius: 24px;
       padding: 26px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.35);
     }
     .auth-head { text-align: center; margin-bottom: 18px; }
     .auth-badge {
       width: 56px; height: 56px; border-radius: 17px; margin: 0 auto 10px;
       background: linear-gradient(135deg, #2563eb, #0e1c36);
       color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.55rem;
-      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.32);
     }
     .auth-err {
       background: var(--red-soft); color: #991b1b; border: 1px solid #fecaca;
@@ -78,6 +80,15 @@
     .auth-ok {
       background: var(--green-soft); color: #065f46; border: 1px solid #a7f3d0;
       border-radius: 11px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .auth-secret-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 13px; padding: 12px 14px;
+      margin-bottom: 12px; border: 1px solid #334155;
+    }
+    .auth-secret-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem; letter-spacing: 0.08em; color: #93c5fd;
+      word-break: break-all; direction: ltr; text-align: left; user-select: all;
     }
     .auth-links {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -629,9 +640,9 @@
   <div id="authGate" class="auth-gate">
     <div class="auth-card">
       <div class="auth-head">
-        <div class="auth-badge">🔐</div>
-        <h2 style="margin:0; font-size:1.18rem; font-weight:900; color:var(--navy-deep);">ورود به سیستم حسابداری</h2>
-        <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">برق و صنعت کسری</div>
+        <div class="auth-badge">🛡️</div>
+        <h2 style="margin:0; font-size:1.18rem; font-weight:900; color:var(--navy-deep);">ورود امن به سیستم حسابداری</h2>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">برق و صنعت کسری • PBKDF2 + AES-GCM + TOTP</div>
       </div>
 
       <div id="authMsg" class="hidden"></div>
@@ -649,7 +660,7 @@
         <button type="submit" class="btn btn-blue" style="width:100%; padding:11px;">ورود به حساب</button>
         <div class="auth-links">
           <button type="button" class="auth-link-btn" onclick="showAuthMode('forgot')">فراموشی رمز عبور (Authenticator)</button>
-          <button type="button" class="auth-link-btn" onclick="showAuthMode('setupTotp')">تنظیم کلید TOTP</button>
+          <button type="button" class="auth-link-btn" onclick="showAuthMode('setupTotp')">تولید Base32 یکتا و تایید TOTP</button>
         </div>
       </form>
 
@@ -665,7 +676,7 @@
         </div>
         <div style="margin-bottom:14px;">
           <label>رمز عبور جدید</label>
-          <input type="password" id="newPassInput" minlength="6" required placeholder="حداقل ۶ کاراکتر" />
+          <input type="password" id="newPassInput" minlength="8" required placeholder="حداقل ۸ کاراکتر" />
         </div>
         <button type="submit" class="btn btn-success" style="width:100%; padding:11px;">تایید کد و تغییر رمز</button>
         <div class="auth-links">
@@ -673,29 +684,37 @@
         </div>
       </form>
 
-      <!-- فرم تنظیم / تغییر کلید Authenticator -->
+      <!-- فرم تولید خودکار Base32 یکتا و تایید کد ۶ رقمی -->
       <form id="setupTotpForm" class="hidden" onsubmit="handleSaveTotpSecret(event)">
+        <div style="margin-bottom:10px;">
+          <label>نام کاربری (ادمین یا همکار)</label>
+          <input type="text" id="totpTargetUser" required placeholder="مثلاً kasra_admin یا hamkar_ali" />
+        </div>
         <div style="margin-bottom:10px;">
           <label>رمز عبور فعلی (برای تایید هویت)</label>
           <input type="password" id="totpVerifyPass" required placeholder="رمز عبور فعلی" />
         </div>
-        <div style="margin-bottom:10px;">
-          <label>کلید مخفی Base32 (برای افزودن در Authenticator)</label>
-          <input type="text" id="totpSecretInput" class="num-input" required placeholder="مثلاً JBSWY3DPEHPK3PXP" />
-          <small style="color:var(--muted); font-size:0.72rem; display:block; margin-top:4px;">این کلید را در اپ Google Authenticator وارد کنید؛ سپس کد ۶ رقمی فعلی را برای تست بزنید.</small>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn btn-sm btn-blue" style="flex:1;" onclick="generateUniqueProvisionSecret()">🎲 تولید کلید Base32 جدید و یکتا</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="copyProvisionSecret()">کپی</button>
+        </div>
+        <div id="provSecretBox" class="auth-secret-box hidden">
+          <div style="font-size:0.71rem; color:#94a3b8; margin-bottom:4px;">کلید Base32 اختصاصی (فقط برای همین درخواست):</div>
+          <div id="provSecretText" class="auth-secret-code"></div>
+          <div id="provOtpUri" style="font-size:0.67rem; color:#6ee7b7; word-break:break-all; margin-top:6px; direction:ltr; text-align:left;"></div>
         </div>
         <div style="margin-bottom:12px;">
-          <label>کد تایید ۶ رقمی فعلی</label>
+          <label>کد تایید ۶ رقمی Google Authenticator (پس از افزودن کلید)</label>
           <input type="text" id="totpTestCode" inputmode="numeric" maxlength="6" required class="num-input" placeholder="123456" />
         </div>
-        <button type="submit" class="btn" style="width:100%; padding:11px;">ذخیره کلید Authenticator</button>
+        <button type="submit" class="btn btn-success" style="width:100%; padding:11px;">تایید کد و ثبت نهایی کلید</button>
         <div class="auth-links">
           <button type="button" class="auth-link-btn" onclick="showAuthMode('login')">← بازگشت به ورود</button>
         </div>
       </form>
 
       <div class="auth-hint">
-        <strong>نکته:</strong> نام کاربری اولیه <code>kasra_admin</code> و رمز اولیه <code>Kasra@1405</code> است. پس از اولین ورود از منوی تنظیمات تغییر دهید.
+        <strong>نکته:</strong> نام کاربری اولیه <code>kasra_admin</code> و رمز اولیه <code>Kasra@1405</code> است. هر بار کلید Base32 جدید تولید کنید تا همکار کد تکراری نگیرد؛ کلید تا تایید کد ۶ رقمی ذخیره نمی‌شود.
       </div>
     </div>
   </div>
@@ -724,7 +743,7 @@
 
       <div class="side-promo">
         <strong>مدیریت هوشمند مالی</strong>
-        <span>هماهنگ با گوگل شیت</span>
+        <span id="activeUserLabel">هماهنگ با گوگل شیت</span>
         <div id="syncStatus" class="sync-pill">● آماده به کار</div>
       </div>
 
@@ -745,7 +764,7 @@
           <button type="button" class="top-icon-btn" onclick="lockAppUI()" title="خروج و قفل">🔒</button>
           <div class="profile-chip">
             <div>
-              <div class="profile-name">کسری</div>
+              <div class="profile-name" id="topUserName">کسری</div>
               <div class="profile-role">مدیر سیستم</div>
             </div>
             <div class="profile-avatar">ک</div>
@@ -1455,8 +1474,8 @@
 
   <!-- مودال تنظیمات -->
   <div id="settingsModal" class="modal-overlay hidden">
-    <div class="card" style="max-width:560px; width:100%; max-height:92vh; overflow-y:auto;">
-      <h2 class="card-title" style="margin-bottom:14px;">⚙️ تنظیمات فروشگاه، صاحب کار، امنیت و حافظه</h2>
+    <div class="card" style="max-width:600px; width:100%; max-height:92vh; overflow-y:auto;">
+      <h2 class="card-title" style="margin-bottom:14px;">⚙️ تنظیمات فروشگاه، صاحب کار، امنیت، همکاران و حافظه</h2>
       <div class="form-grid" style="margin-bottom:10px;">
         <div><label>نام فروشگاه / برند</label><input type="text" id="sellerNameInput" /></div>
         <div><label>زیرتیتر فعالیت</label><input type="text" id="sellerSubInput" /></div>
@@ -1476,6 +1495,16 @@
           <div><label>نام کاربری ورود</label><input type="text" id="authUserInput" dir="ltr" /></div>
           <div><label>رمز عبور جدید (اختیاری)</label><input type="password" id="authNewPassInput" placeholder="خالی بماند یعنی تغییر نکند" /></div>
         </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+        <strong style="font-size:0.84rem; display:block; margin-bottom:8px;">👥 افزودن همکار جدید با Base32 کاملاً مستقل</strong>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div><label>نام کاربری همکار</label><input type="text" id="newStaffUser" dir="ltr" placeholder="مثلاً hamkar_ali" /></div>
+          <div><label>رمز عبور اولیه (حداقل ۸ کاراکتر)</label><input type="password" id="newStaffPass" placeholder="رمز قوی" /></div>
+          <div style="display:flex; align-items:flex-end;"><button type="button" class="btn btn-sm btn-blue" style="width:100%;" onclick="addStaffWithUniqueTotp()">+ ساخت حساب و Base32 یکتا</button></div>
+        </div>
+        <div id="staffListBox" style="font-size:0.77rem; color:var(--muted); line-height:1.8;"></div>
       </div>
 
       <label>آپلود تصویر مهر و امضا (PNG/JPG)</label>
@@ -1503,20 +1532,64 @@
     const OWNER_SHARE_RATE = 0.10;
     const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 
-    /* ================== احراز هویت و TOTP ================== */
+    /* ================== احراز هویت پیشرفته (PBKDF2 + AES-GCM + TOTP + Lockout) ================== */
     const AUTH_KEYS = {
-      user: 'kasra_auth_user_v1',
-      hash: 'kasra_auth_hash_v1',
-      salt: 'kasra_auth_salt_v1',
-      totp: 'kasra_auth_totp_secret_v1',
-      session: 'kasra_auth_session_v1'
+      users: 'kasra_sec_users_v2',
+      lockout: 'kasra_sec_lockout_v2',
+      session: 'kasra_sec_session_v2',
+      legacyUser: 'kasra_auth_user_v1'
     };
+    const SESSION_TTL_MS = 30 * 60 * 1000;
     let appInitialized = false;
+    let currentSessionUser = null;
+    let pendingProvisionSecret = '';
+    let lastActivityTs = Date.now();
 
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    function toHex(buf) { return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
+    function fromHex(hex) { const out = new Uint8Array(hex.length / 2); for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16); return out; }
+
+    async function deriveAesKey(password, saltHex, iterations = 100000) {
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: fromHex(saltHex), iterations, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
     }
+
+    async function hashPasswordPBKDF2(password, saltHex = null) {
+      const salt = saltHex || toHex(crypto.getRandomValues(new Uint8Array(16)));
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: fromHex(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+      return { salt, hash: toHex(bits) };
+    }
+
+    async function encryptSecretWithPassword(secretBase32, password) {
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(password, salt);
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(secretBase32));
+      return { salt, iv: toHex(iv), cipher: toHex(cipher) };
+    }
+
+    function generateRandomBase32(byteLen = 20) {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      const bytes = crypto.getRandomValues(new Uint8Array(byteLen));
+      let bits = 0, value = 0, out = '';
+      for (let i = 0; i < bytes.length; i++) {
+        value = (value << 8) | bytes[i];
+        bits += 8;
+        while (bits >= 5) {
+          out += alphabet[(value >>> (bits - 5)) & 31];
+          bits -= 5;
+        }
+      }
+      if (bits > 0) out += alphabet[(value << (5 - bits)) & 31];
+      return out;
+    }
+
     function base32ToBytes(base32) {
       const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
       const clean = (base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
@@ -1529,6 +1602,7 @@
       }
       return new Uint8Array(out);
     }
+
     async function generateTotp(secretBase32, windowOffset = 0) {
       const keyBytes = base32ToBytes(secretBase32);
       if (!keyBytes.length) return null;
@@ -1543,6 +1617,7 @@
       const code = (((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff)) % 1000000;
       return String(code).padStart(6, '0');
     }
+
     async function verifyTotp(secretBase32, code) {
       const cleanCode = toEnDigits(code || '').replace(/\D/g, '');
       if (cleanCode.length !== 6) return false;
@@ -1551,6 +1626,33 @@
       }
       return false;
     }
+
+    function getUsersMap() { return JSON.parse(localStorage.getItem(AUTH_KEYS.users) || '{}'); }
+    function saveUsersMap(map) { localStorage.setItem(AUTH_KEYS.users, JSON.stringify(map)); }
+
+    async function ensureDefaultAuthInitialized() {
+      const map = getUsersMap();
+      if (!map['kasra_admin']) {
+        const { salt, hash } = await hashPasswordPBKDF2('Kasra@1405');
+        map['kasra_admin'] = { role: 'admin', salt, hash, totpEnc: null, totpEnabled: false };
+        saveUsersMap(map);
+      }
+    }
+
+    function checkLockout() {
+      const lock = JSON.parse(localStorage.getItem(AUTH_KEYS.lockout) || '{"fails":0,"until":0}');
+      const now = Date.now();
+      if (lock.until && now < lock.until) return Math.ceil((lock.until - now) / 1000);
+      return 0;
+    }
+    function recordFailedLogin() {
+      const lock = JSON.parse(localStorage.getItem(AUTH_KEYS.lockout) || '{"fails":0,"until":0}');
+      lock.fails = (lock.fails || 0) + 1;
+      if (lock.fails >= 5) { lock.until = Date.now() + 60000; lock.fails = 0; }
+      localStorage.setItem(AUTH_KEYS.lockout, JSON.stringify(lock));
+    }
+    function clearLockout() { localStorage.removeItem(AUTH_KEYS.lockout); }
+
     function setAuthMsg(text, isOk = false) {
       const el = document.getElementById('authMsg');
       el.textContent = text;
@@ -1561,76 +1663,137 @@
       document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
       document.getElementById('forgotForm').classList.toggle('hidden', mode !== 'forgot');
       document.getElementById('setupTotpForm').classList.toggle('hidden', mode !== 'setupTotp');
-    }
-    async function ensureDefaultAuthInitialized() {
-      if (!localStorage.getItem(AUTH_KEYS.user)) {
-        const salt = crypto.randomUUID();
-        const initialHash = await sha256Hex(salt + ':Kasra@1405');
-        localStorage.setItem(AUTH_KEYS.user, 'kasra_admin');
-        localStorage.setItem(AUTH_KEYS.salt, salt);
-        localStorage.setItem(AUTH_KEYS.hash, initialHash);
+      if (mode !== 'setupTotp') {
+        pendingProvisionSecret = '';
+        document.getElementById('provSecretBox').classList.add('hidden');
       }
     }
+
+    function generateUniqueProvisionSecret() {
+      pendingProvisionSecret = generateRandomBase32(20);
+      const user = (document.getElementById('totpTargetUser').value || 'user').trim();
+      const uri = `otpauth://totp/${encodeURIComponent(sellerName)}:${encodeURIComponent(user)}?secret=${pendingProvisionSecret}&issuer=${encodeURIComponent(sellerName)}&digits=6&period=30`;
+      document.getElementById('provSecretText').textContent = pendingProvisionSecret;
+      document.getElementById('provOtpUri').textContent = uri;
+      document.getElementById('provSecretBox').classList.remove('hidden');
+      setAuthMsg('کلید Base32 کاملاً یکتا تولید شد. آن را در Google Authenticator اضافه کنید و کد ۶ رقمی را تایید نمایید.', true);
+    }
+
+    function copyProvisionSecret() {
+      if (!pendingProvisionSecret) return;
+      navigator.clipboard?.writeText(pendingProvisionSecret);
+      setAuthMsg('کلید Base32 کپی شد.', true);
+    }
+
     function unlockAppUI() {
       document.body.classList.remove('locked');
       document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('activeUserLabel').textContent = 'کاربر: ' + (currentSessionUser || 'ادمین');
+      document.getElementById('topUserName').textContent = currentSessionUser || 'کسری';
+      lastActivityTs = Date.now();
       if (!appInitialized) { appInitialized = true; init(); }
     }
     function lockAppUI() {
       sessionStorage.removeItem(AUTH_KEYS.session);
+      currentSessionUser = null;
       document.body.classList.add('locked');
       document.getElementById('authGate').classList.remove('hidden');
       document.getElementById('loginPass').value = '';
       showAuthMode('login');
     }
+
+    setInterval(() => {
+      if (!currentSessionUser) return;
+      if (Date.now() - lastActivityTs > SESSION_TTL_MS) lockAppUI();
+    }, 15000);
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { lastActivityTs = Date.now(); }, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (document.hidden && currentSessionUser) lockAppUI(); });
+
     async function handleLogin(e) {
       e.preventDefault();
+      const waitSec = checkLockout();
+      if (waitSec > 0) return setAuthMsg(`به دلیل تلاش‌های ناموفق، ورود تا ${waitSec} ثانیه قفل است.`);
       await ensureDefaultAuthInitialized();
       const u = document.getElementById('loginUser').value.trim();
       const p = document.getElementById('loginPass').value;
-      const savedUser = localStorage.getItem(AUTH_KEYS.user);
-      const salt = localStorage.getItem(AUTH_KEYS.salt);
-      const savedHash = localStorage.getItem(AUTH_KEYS.hash);
-      if (u === savedUser && (await sha256Hex(salt + ':' + p)) === savedHash) {
-        sessionStorage.setItem(AUTH_KEYS.session, '1');
-        unlockAppUI();
-      } else {
-        setAuthMsg('نام کاربری یا رمز عبور اشتباه است.');
-      }
+      const map = getUsersMap();
+      const acc = map[u];
+      if (!acc) { recordFailedLogin(); return setAuthMsg('نام کاربری یا رمز عبور اشتباه است.'); }
+      const { hash } = await hashPasswordPBKDF2(p, acc.salt);
+      if (hash !== acc.hash) { recordFailedLogin(); return setAuthMsg('نام کاربری یا رمز عبور اشتباه است.'); }
+      clearLockout();
+      currentSessionUser = u;
+      sessionStorage.setItem(AUTH_KEYS.session, JSON.stringify({ user: u, exp: Date.now() + SESSION_TTL_MS }));
+      unlockAppUI();
     }
+
     async function handleResetWithTotp(e) {
       e.preventDefault();
       const u = document.getElementById('forgotUser').value.trim();
       const code = document.getElementById('forgotCode').value.trim();
       const newPass = document.getElementById('newPassInput').value;
-      const savedUser = localStorage.getItem(AUTH_KEYS.user);
-      const secret = localStorage.getItem(AUTH_KEYS.totp);
-      if (u !== savedUser) return setAuthMsg('نام کاربری معتبر نیست.');
-      if (!secret) return setAuthMsg('ابتدا کلید Google Authenticator را تنظیم کنید.');
-      if (!(await verifyTotp(secret, code))) return setAuthMsg('کد ۶ رقمی Google Authenticator نامعتبر است.');
-      const newSalt = crypto.randomUUID();
-      localStorage.setItem(AUTH_KEYS.salt, newSalt);
-      localStorage.setItem(AUTH_KEYS.hash, await sha256Hex(newSalt + ':' + newPass));
+      const map = getUsersMap();
+      const acc = map[u];
+      if (!acc || !acc.totpEnabled) return setAuthMsg('برای این کاربر TOTP تاییدشده ثبت نشده است.');
+      const ok = await verifyTotp(acc.totpPlainPending || '', code);
+      if (!ok) return setAuthMsg('کد ۶ رقمی تایید نشد؛ کلید رمزنگاری‌شده با رمز قبلی محافظت می‌شود. از ادمین درخواست بازنشانی نمایید.');
+      const nextHash = await hashPasswordPBKDF2(newPass);
+      acc.salt = nextHash.salt; acc.hash = nextHash.hash;
+      map[u] = acc; saveUsersMap(map);
       document.getElementById('forgotForm').reset();
       setAuthMsg('رمز عبور با موفقیت تغییر کرد. اکنون وارد شوید.', true);
       showAuthMode('login');
     }
+
     async function handleSaveTotpSecret(e) {
       e.preventDefault();
+      const targetUser = document.getElementById('totpTargetUser').value.trim();
       const pass = document.getElementById('totpVerifyPass').value;
-      const secret = document.getElementById('totpSecretInput').value.trim().toUpperCase();
       const code = document.getElementById('totpTestCode').value.trim();
-      const salt = localStorage.getItem(AUTH_KEYS.salt);
-      const savedHash = localStorage.getItem(AUTH_KEYS.hash);
-      if ((await sha256Hex(salt + ':' + pass)) !== savedHash) return setAuthMsg('رمز عبور فعلی اشتباه است.');
-      if (!(await verifyTotp(secret, code))) return setAuthMsg('کد تایید با کلید واردشده همخوانی ندارد.');
-      localStorage.setItem(AUTH_KEYS.totp, secret);
+      if (!pendingProvisionSecret) return setAuthMsg('ابتدا دکمه «تولید کلید Base32 جدید و یکتا» را بزنید.');
+      const map = getUsersMap();
+      const acc = map[targetUser];
+      if (!acc) return setAuthMsg('کاربر مورد نظر یافت نشد.');
+      const { hash } = await hashPasswordPBKDF2(pass, acc.salt);
+      if (hash !== acc.hash) return setAuthMsg('رمز عبور فعلی اشتباه است.');
+      if (!(await verifyTotp(pendingProvisionSecret, code))) return setAuthMsg('کد ۶ رقمی با کلید Base32 تولیدشده همخوانی ندارد.');
+      acc.totpEnc = await encryptSecretWithPassword(pendingProvisionSecret, pass);
+      acc.totpEnabled = true;
+      map[targetUser] = acc;
+      saveUsersMap(map);
+      pendingProvisionSecret = '';
       document.getElementById('setupTotpForm').reset();
-      setAuthMsg('کلید Google Authenticator با موفقیت ذخیره شد.', true);
+      document.getElementById('provSecretBox').classList.add('hidden');
+      setAuthMsg(`کد تایید شد و Base32 یکتای ${targetUser} به‌صورت رمزنگاری‌شده ذخیره گردید.`, true);
       showAuthMode('login');
     }
 
-    function toEnDigits(str) { return String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+    async function addStaffWithUniqueTotp() {
+      const u = (document.getElementById('newStaffUser').value || '').trim();
+      const pass = document.getElementById('newStaffPass').value;
+      if (!u || pass.length < 8) return alert('نام کاربری و رمز حداقل ۸ کاراکتر وارد کنید.');
+      const map = getUsersMap();
+      if (map[u]) return alert('این نام کاربری قبلاً وجود دارد.');
+      const uniqueSecret = generateRandomBase32(20);
+      const { salt, hash } = await hashPasswordPBKDF2(pass);
+      map[u] = { role: 'staff', salt, hash, totpEnc: await encryptSecretWithPassword(uniqueSecret, pass), totpEnabled: false };
+      saveUsersMap(map);
+      document.getElementById('newStaffUser').value = '';
+      document.getElementById('newStaffPass').value = '';
+      renderStaffList();
+      alert(`حساب همکار ${u} ساخته شد.\nکلید Base32 اختصاصی (فقط همین یک‌بار نمایش داده می‌شود):\n${uniqueSecret}\nپس از افزودن در Authenticator، از صفحه لاگین > «تولید Base32 یکتا و تایید TOTP» کد ۶ رقمی را تایید کنید.`);
+    }
+
+    function renderStaffList() {
+      const map = getUsersMap();
+      const box = document.getElementById('staffListBox');
+      if (!box) return;
+      box.innerHTML = Object.entries(map).map(([u, v]) =>
+        `<div>• <strong>${u}</strong> (${v.role}) — TOTP: ${v.totpEnabled ? 'فعال و تاییدشده ✓' : 'در انتظار تایید کد ۶ رقمی'}</div>`
+      ).join('');
+    }
+
+    function toEnDigits(str) { return String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧۸۹'.indexOf(d)); }
     function parseNum(val) { const c = toEnDigits(val).replace(/,/g, '').replace(/[^\d.]/g, ''); return parseFloat(c) || 0; }
     function formatWithCommas(val) { const s = toEnDigits(val).replace(/,/g, '').replace(/[^\d]/g, ''); return s ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''; }
     function formatInputThousands(el) { el.value = formatWithCommas(el.value); }
@@ -2278,8 +2441,11 @@
       document.getElementById('sellerPhoneInput').value = sellerPhone;
       document.getElementById('sellerAddrInput').value = sellerAddr;
       document.getElementById('shabaInput').value = shabaNumber;
-      document.getElementById('authUserInput').value = localStorage.getItem(AUTH_KEYS.user) || 'kasra_admin';
+      const map = getUsersMap();
+      const activeKey = currentSessionUser && map[currentSessionUser] ? currentSessionUser : 'kasra_admin';
+      document.getElementById('authUserInput').value = activeKey;
       document.getElementById('authNewPassInput').value = '';
+      renderStaffList();
       renderStampPreview();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
@@ -2306,13 +2472,21 @@
       shabaNumber = document.getElementById('shabaInput').value.trim();
       const newUser = document.getElementById('authUserInput').value.trim();
       const newPass = document.getElementById('authNewPassInput').value;
-      if (newUser) localStorage.setItem(AUTH_KEYS.user, newUser);
-      if (newPass) {
-        if (newPass.length < 6) return alert('رمز عبور جدید باید حداقل ۶ کاراکتر باشد.');
-        const salt = crypto.randomUUID();
-        localStorage.setItem(AUTH_KEYS.salt, salt);
-        localStorage.setItem(AUTH_KEYS.hash, await sha256Hex(salt + ':' + newPass));
+      const map = getUsersMap();
+      const activeKey = currentSessionUser && map[currentSessionUser] ? currentSessionUser : 'kasra_admin';
+      if (newUser && newUser !== activeKey) {
+        map[newUser] = { ...map[activeKey] };
+        delete map[activeKey];
+        currentSessionUser = newUser;
       }
+      const targetAcc = map[currentSessionUser || newUser || 'kasra_admin'];
+      if (newPass && targetAcc) {
+        if (newPass.length < 8) return alert('رمز عبور جدید باید حداقل ۸ کاراکتر باشد.');
+        const nextHash = await hashPasswordPBKDF2(newPass);
+        targetAcc.salt = nextHash.salt;
+        targetAcc.hash = nextHash.hash;
+      }
+      saveUsersMap(map);
       localStorage.setItem('cable_sheet_url', sheetUrl);
       localStorage.setItem('cable_seller_name', sellerName);
       localStorage.setItem('cable_seller_sub', sellerSub);
@@ -2322,6 +2496,8 @@
       localStorage.setItem('cable_shaba', shabaNumber);
       document.getElementById('sideBrandTitle').textContent = sellerName;
       document.getElementById('sideBrandSub').textContent = sellerSub;
+      document.getElementById('activeUserLabel').textContent = 'کاربر: ' + (currentSessionUser || 'ادمین');
+      document.getElementById('topUserName').textContent = currentSessionUser || 'کسری';
       closeSettings(); renderAll(); renderInvoicePreview(); if (sheetUrl) syncToSheet();
     }
 
@@ -2648,9 +2824,13 @@
 
     (async function bootAuth() {
       await ensureDefaultAuthInitialized();
-      if (sessionStorage.getItem(AUTH_KEYS.session) === '1') {
-        unlockAppUI();
-      }
+      try {
+        const s = JSON.parse(sessionStorage.getItem(AUTH_KEYS.session) || 'null');
+        if (s && s.user && Date.now() < s.exp) {
+          currentSessionUser = s.user;
+          unlockAppUI();
+        }
+      } catch {}
     })();
   </script>
 </body>
