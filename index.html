@@ -398,7 +398,7 @@
     .text-navy { color: var(--navy-deep) !important; }
     .text-orange { color: var(--orange) !important; }
 
-    /* ================== منوی کپسولی شناور پایین در موبایل (اصلاح‌شده) ================== */
+    /* ================== منوی کپسولی شناور پایین در موبایل ================== */
     .dock-wrapper {
       display: none;
       position: fixed;
@@ -439,7 +439,6 @@
     }
     .dock-fab.open { transform: rotate(45deg); background: linear-gradient(135deg, #60a5fa, #3b82f6); color: #fff; }
 
-    /* منوی دوتایی بالای دکمه + */
     .fab-menu {
       position: absolute;
       bottom: 76px;
@@ -781,7 +780,7 @@
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
                 <strong style="font-size:1rem; color:var(--navy-deep);">🤝 حساب صاحب مغازه / صاحب کار: <span id="repOwnerName">علی</span></strong>
-                <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">هر خریدی که از صاحب مغازه ثبت شود به بدهی اضافه می‌شود و پرداختی‌های شما از آن کم می‌گردد.</div>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">خریدها، ۱۰٪ سهم و دریافتی‌های شما از او به بدهی اضافه می‌شود و پرداختی‌های شما از آن کم می‌گردد.</div>
               </div>
               <button type="button" class="btn btn-sm" onclick="quickPayToParty(ownerName, 'out', 'تسویه خرید / کالا')">↑ ثبت پرداخت به <span id="repOwnerBtnName">علی</span></button>
             </div>
@@ -1159,7 +1158,7 @@
   <!-- پس‌زمینه تیره هنگام باز شدن منوی + -->
   <div id="fabBackdrop" class="fab-backdrop hidden" onclick="closeFabMenu()"></div>
 
-  <!-- منوی کپسولی شناور پایین موبایل (اصلاح‌شده + منوی دوتایی) -->
+  <!-- منوی کپسولی شناور پایین موبایل -->
   <div class="dock-wrapper">
     <div id="fabMenu" class="fab-menu hidden">
       <button type="button" class="fab-menu-btn" onclick="openFromFab('purchases')">🚚 ثبت فاکتور خرید</button>
@@ -1558,7 +1557,7 @@
     function pickAcItem(inputId, listId, value) { document.getElementById(inputId).value = value; document.getElementById(listId).classList.add('hidden'); }
     document.addEventListener('click', (e) => { if (!e.target.closest('.ac-wrap')) document.querySelectorAll('.ac-list').forEach(el => el.classList.add('hidden')); });
 
-    /* ================== ویرایش دریافت و پرداخت (جدید) ================== */
+    /* ================== ویرایش دریافت و پرداخت ================== */
     function setEditPayType(type) {
       document.getElementById('editPayType').value = type;
       document.getElementById('editPayBtnIn').className = 'pay-opt' + (type === 'in' ? ' active-in' : '');
@@ -2528,11 +2527,18 @@
         </tr>`).join('') || '<tr><td colspan="4" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
 
       const ownerClean = (ownerName || '').trim().toLowerCase();
-      const ownerDirectPurchases = purchases.filter(p => (p.supplier || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.totalBuy || 0), 0);
+      const ownerDirectPurchases = purchases
+        .filter(p => (p.supplier || '').trim().toLowerCase() === ownerClean)
+        .reduce((s, p) => s + Number(p.totalBuy || 0), 0);
       const allTxBuy = transactions.reduce((s, t) => s + Number(t.buyTotal || 0), 0);
       const ownerTotalBuy = Math.max(ownerDirectPurchases, allTxBuy);
-      const ownerPaid = payments.filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.amount || 0), 0);
-      const ownerBalanceDue = Math.max(0, (ownerTotalBuy + unpaid10All) - ownerPaid);
+      const ownerPaid = payments
+        .filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === ownerClean)
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const ownerReceived = payments
+        .filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === ownerClean)
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const ownerBalanceDue = (ownerTotalBuy + unpaid10All + ownerReceived) - ownerPaid;
 
       document.getElementById('repMonthlyProfit').textContent = fmt(monthlyProfit) + ' ریال';
       document.getElementById('repMonthlySub').textContent = `${fmt(filteredTx.length)} فاکتور در این بازه`;
@@ -2546,7 +2552,18 @@
       document.getElementById('ownerTotalBuy').textContent = fmt(ownerTotalBuy) + ' ریال';
       document.getElementById('ownerUnpaid10').textContent = fmt(unpaid10All) + ' ریال';
       document.getElementById('ownerTotalPaid').textContent = fmt(ownerPaid) + ' ریال';
-      document.getElementById('ownerBalanceDue').textContent = fmt(ownerBalanceDue) + ' ریال';
+
+      const ownerBalEl = document.getElementById('ownerBalanceDue');
+      if (ownerBalanceDue > 0) {
+        ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال (بدهکار)';
+        ownerBalEl.className = 'text-red';
+      } else if (ownerBalanceDue < 0) {
+        ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال (بستانکار)';
+        ownerBalEl.className = 'text-green';
+      } else {
+        ownerBalEl.textContent = 'تسویه ✓';
+        ownerBalEl.className = 'text-green';
+      }
 
       document.getElementById('purchasesTableBody').innerHTML = purchases.filter(p => !globalQuery || String(p.number).toLowerCase().includes(globalQuery) || (p.supplier || '').toLowerCase().includes(globalQuery)).map(p => `
         <tr>
