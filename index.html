@@ -1332,10 +1332,48 @@
           <div id="invoicePreviewContainer"></div>
         </section>
 
-        <!-- ================= لیست فاکتورها ================= -->
+        <!-- ================= لیست فاکتورها (یکپارچه + تفکیکی) ================= -->
         <section id="tab-transactions" class="hidden">
           <div class="card">
-            <h2 class="card-title" style="margin-bottom:12px;">📄 تاریخچه فاکتورهای فروش</h2>
+            <div class="card-head">
+              <h2 class="card-title">🗂 لیست یکپارچه فاکتورهای فروش و خرید</h2>
+              <div class="seg-pills" id="allInvFilterPills">
+                <button type="button" class="seg-btn active" data-inv-filter="all" onclick="setAllInvFilter('all')">همه</button>
+                <button type="button" class="seg-btn" data-inv-filter="sale" onclick="setAllInvFilter('sale')">فقط فروش</button>
+                <button type="button" class="seg-btn" data-inv-filter="purchase" onclick="setAllInvFilter('purchase')">فقط خرید</button>
+              </div>
+            </div>
+
+            <div class="live-summary" style="margin:0 0 14px;">
+              <div class="live-sum-item"><span>تعداد کل اسناد</span><strong id="allInvCount">0</strong></div>
+              <div class="live-sum-item"><span>جمع فاکتورهای فروش</span><strong id="allInvSalesSum" class="text-blue">0 ریال</strong></div>
+              <div class="live-sum-item"><span>جمع فاکتورهای خرید</span><strong id="allInvPurchasesSum" class="text-red">0 ریال</strong></div>
+              <div class="live-sum-item"><span>سود خالص فروش‌ها</span><strong id="allInvNetSum" class="text-green">0 ریال</strong></div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>نوع</th>
+                    <th>شماره</th>
+                    <th>تاریخ</th>
+                    <th>مشتری / تأمین‌کننده</th>
+                    <th>اقلام / سایز</th>
+                    <th>جمع مقدار</th>
+                    <th>لینک خرید / وضعیت</th>
+                    <th>مبلغ کل (ریال)</th>
+                    <th>۱۰٪ / سود خالص</th>
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="allInvoicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:12px;">📄 تاریخچه تفکیکی فاکتورهای فروش</h2>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1784,7 +1822,6 @@
     ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { lastActivityTs = Date.now(); }, { passive: true }));
     document.addEventListener('visibilitychange', () => { if (document.hidden && currentSessionUser) lockAppUI(); });
 
-    /* میانبرهای صفحه‌کلید شبیه محیط حسابداری کلاسیک */
     const TAB_HOTKEYS = { '1': 'dashboard', '2': 'transactions', '3': 'payments', '4': 'reports', '5': 'customers', '6': 'purchases', '7': 'newTx', '8': 'invoice' };
     window.addEventListener('keydown', (e) => {
       if (!currentSessionUser || document.body.classList.contains('locked')) return;
@@ -1941,6 +1978,11 @@
       }
       return s;
     };
+    const jalaliToSortableNum = (dateStr) => {
+      const parts = toEnDigits(toJalaliDisplay(dateStr)).split('/').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return 0;
+      return (parts[0] * 10000) + (parts[1] * 100) + parts[2];
+    };
     const getPersianTime = () => new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
     const fmt = (n) => Math.round(n || 0).toLocaleString('fa-IR');
 
@@ -2023,6 +2065,109 @@
     let invItems = [];
     let globalQuery = '';
     let dashRange = 'all';
+    let allInvoiceFilter = 'all';
+
+    function setAllInvFilter(mode) {
+      allInvoiceFilter = mode;
+      document.querySelectorAll('#allInvFilterPills .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.invFilter === mode);
+      });
+      renderAllInvoicesTable();
+    }
+
+    function renderAllInvoicesTable() {
+      const tbody = document.getElementById('allInvoicesTableBody');
+      if (!tbody) return;
+
+      const saleRows = transactions.map(t => ({
+        kind: 'sale',
+        id: t.id,
+        number: String(t.linkCode || '-'),
+        date: toJalaliDisplay(t.date),
+        dateNum: jalaliToSortableNum(t.date),
+        party: t.customer || '-',
+        size: t.size || '-',
+        meters: Number(t.meters) || 0,
+        linkedOrStatus: (Array.isArray(t.linkedPurchaseNumbers) && t.linkedPurchaseNumbers.length > 0)
+          ? t.linkedPurchaseNumbers.join(' ، ')
+          : 'بدون لینک',
+        amount: Number(t.sellTotal) || 0,
+        share10: Number(t.ownerShare10) || 0,
+        netProfit: Number(t.netProfit) || 0,
+        isPaid: !!t.is10Paid
+      }));
+
+      const purchaseRows = purchases.map(p => ({
+        kind: 'purchase',
+        id: p.id,
+        number: String(p.number || '-'),
+        date: toJalaliDisplay(p.date),
+        dateNum: jalaliToSortableNum(p.date),
+        party: p.supplier || '-',
+        size: p.size || '-',
+        meters: Number(p.meters) || 0,
+        linkedOrStatus: p.isPaid ? 'تسویه شد' : 'پرداخت‌نشده',
+        amount: Number(p.totalBuy) || 0,
+        share10: 0,
+        netProfit: 0,
+        isPaid: !!p.isPaid
+      }));
+
+      const q = globalQuery;
+      const combined = [...saleRows, ...purchaseRows]
+        .filter(row => {
+          if (allInvoiceFilter !== 'all' && row.kind !== allInvoiceFilter) return false;
+          if (!q) return true;
+          return (
+            row.number.toLowerCase().includes(q) ||
+            row.party.toLowerCase().includes(q) ||
+            row.size.toLowerCase().includes(q) ||
+            row.linkedOrStatus.toLowerCase().includes(q)
+          );
+        })
+        .sort((a, b) => (b.dateNum - a.dateNum) || b.id.localeCompare(a.id));
+
+      const salesSum = combined.filter(r => r.kind === 'sale').reduce((s, r) => s + r.amount, 0);
+      const purSum = combined.filter(r => r.kind === 'purchase').reduce((s, r) => s + r.amount, 0);
+      const netSum = combined.filter(r => r.kind === 'sale').reduce((s, r) => s + r.netProfit, 0);
+
+      document.getElementById('allInvCount').textContent = fmt(combined.length);
+      document.getElementById('allInvSalesSum').textContent = fmt(salesSum) + ' ریال';
+      document.getElementById('allInvPurchasesSum').textContent = fmt(purSum) + ' ریال';
+      document.getElementById('allInvNetSum').textContent = fmt(netSum) + ' ریال';
+
+      tbody.innerHTML = combined.map(r => {
+        const isSale = r.kind === 'sale';
+        const actions = isSale
+          ? `<div style="display:flex; gap:5px;">
+               <button class="btn btn-sm btn-blue" onclick="openEditTxModal('${r.id}')">ویرایش</button>
+               <button class="btn btn-sm btn-outline" onclick="openTxInInvoice('${r.id}')">🖨️</button>
+               <button class="btn btn-danger" onclick="deleteTx('${r.id}')">حذف</button>
+             </div>`
+          : `<div style="display:flex; gap:5px;">
+               <button class="btn btn-sm btn-outline" onclick="togglePurPaid('${r.id}')">${r.isPaid ? 'لغو تسویه' : 'تسویه'}</button>
+               <button class="btn btn-danger" onclick="deletePurchase('${r.id}')">حذف</button>
+             </div>`;
+
+        const extraCol = isSale
+          ? `<div><span class="text-red">۱۰٪: ${fmt(r.share10)}</span><br><strong class="text-green">سود: ${fmt(r.netProfit)}</strong></div>`
+          : `<span class="badge ${r.isPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="togglePurPaid('${r.id}')">${r.linkedOrStatus}</span>`;
+
+        return `
+          <tr>
+            <td><span class="badge ${isSale ? 'badge-sale' : 'badge-unpaid'}">${isSale ? 'فروش' : 'خرید'}</span></td>
+            <td><span class="badge badge-code">#${r.number}</span></td>
+            <td><strong>${r.date}</strong></td>
+            <td><strong>${r.party}</strong></td>
+            <td>${r.size}</td>
+            <td>${fmt(r.meters)}</td>
+            <td style="color:var(--navy-soft); font-size:0.78rem;">${isSale ? r.linkedOrStatus : '-'}</td>
+            <td class="${isSale ? 'text-blue' : 'text-red'}"><strong>${fmt(r.amount)}</strong></td>
+            <td>${extraCol}</td>
+            <td>${actions}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="10" style="text-align:center; color:var(--muted);">فاکتوری مطابق فیلتر پیدا نشد.</td></tr>';
+    }
 
     function handleGlobalSearch(val) { globalQuery = (val || '').trim().toLowerCase(); renderAll(); }
     function setDashRange(mode) {
@@ -2871,9 +3016,9 @@
       document.getElementById('dashGaugeWrap').innerHTML = `<svg viewBox="0 0 120 70" width="100%" height="100%"><path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round"/><path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#0e1c36" stroke-width="11" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${arcOff}"/></svg>`;
       renderSalesLineChart(); renderExpenseDonut();
       const mergedRecent = [
-        ...transactions.map(t => ({ date: toJalaliDisplay(t.date), badge: 'فاکتور فروش', cls: 'badge-sale', desc: `فاکتور #${t.linkCode} - ${t.customer}`, amount: `+${fmt(t.sellTotal)}`, color: 'text-blue' })),
-        ...payments.map(p => ({ date: toJalaliDisplay(p.date), badge: p.type === 'in' ? 'دریافت' : 'پرداخت', cls: p.type === 'in' ? 'badge-paid' : 'badge-unpaid', desc: `${p.type === 'in' ? 'دریافت از' : 'پرداخت به'} ${p.party}`, amount: `${p.type === 'in' ? '+' : '-'}${fmt(p.amount)}`, color: p.type === 'in' ? 'text-green' : 'text-red' }))
-      ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+        ...transactions.map(t => ({ date: toJalaliDisplay(t.date), dateNum: jalaliToSortableNum(t.date), badge: 'فاکتور فروش', cls: 'badge-sale', desc: `فاکتور #${t.linkCode} - ${t.customer}`, amount: `+${fmt(t.sellTotal)}`, color: 'text-blue' })),
+        ...payments.map(p => ({ date: toJalaliDisplay(p.date), dateNum: jalaliToSortableNum(p.date), badge: p.type === 'in' ? 'دریافت' : 'پرداخت', cls: p.type === 'in' ? 'badge-paid' : 'badge-unpaid', desc: `${p.type === 'in' ? 'دریافت از' : 'پرداخت به'} ${p.party}`, amount: `${p.type === 'in' ? '+' : '-'}${fmt(p.amount)}`, color: p.type === 'in' ? 'text-green' : 'text-red' }))
+      ].sort((a, b) => b.dateNum - a.dateNum).slice(0, 5);
       document.getElementById('recentTxBody').innerHTML = mergedRecent.map(r => `<tr><td>${r.date}</td><td><span class="badge ${r.cls}">${r.badge}</span></td><td>${r.desc}</td><td class="${r.color}" dir="ltr" style="text-align:left;"><strong>${r.amount}</strong></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
       const ownerClean = (ownerName || '').trim().toLowerCase();
       const ownerDirectPurchases = purchases.filter(p => (p.supplier || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.totalBuy || 0), 0);
@@ -2910,6 +3055,7 @@
         const linkedStr = (Array.isArray(t.linkedPurchaseNumbers) && t.linkedPurchaseNumbers.length > 0) ? t.linkedPurchaseNumbers.join(' ، ') : 'بدون لینک';
         return `<tr><td><span class="badge badge-code">${t.linkCode}</span></td><td><span style="color:var(--navy-soft); font-size:0.78rem;">${linkedStr}</span></td><td><strong>${toJalaliDisplay(t.date)}</strong></td><td><strong>${t.customer}</strong></td><td>${t.size}</td><td>${fmt(t.meters)}</td><td>${fmt(t.buyTotal)}</td><td>${fmt(t.sellTotal)}</td><td class="text-red">${fmt(t.ownerShare10)}</td><td class="text-green"><strong>${fmt(t.netProfit)}</strong></td><td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td><td><span class="badge ${t.is10Paid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','is10Paid')">${t.is10Paid ? 'زده شد ✓' : 'زده نشده'}</span></td><td style="display:flex; gap:5px;"><button class="btn btn-sm btn-blue" onclick="openEditTxModal('${t.id}')">ویرایش / لینک خرید</button><button class="btn btn-sm btn-outline" onclick="openTxInInvoice('${t.id}')">🖨️ چاپ</button><button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button></td></tr>`;
       }).join('') || '<tr><td colspan="13" style="text-align:center; color:var(--muted);">هنوز فاکتوری ثبت نشده است.</td></tr>';
+      renderAllInvoicesTable();
       renderPurchasePicker(); renderPayments();
     }
 
