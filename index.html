@@ -1044,7 +1044,7 @@
                 <div>
                   <label>تاریخ خرید (شمسی)</label>
                   <div class="jdp-input-wrap" onclick="openJdp('purDate')">
-                    <input type="text" id="purDate" readonly required placeholder="انتخاب تاریخ" />
+                    <input type="text" id="purDate" readonly placeholder="انتخاب تاریخ" />
                     <span class="jdp-icon">📅</span>
                   </div>
                 </div>
@@ -1103,7 +1103,7 @@
                 <div>
                   <label>تاریخ فروش (شمسی)</label>
                   <div class="jdp-input-wrap" onclick="openJdp('txDate')">
-                    <input type="text" id="txDate" readonly required placeholder="انتخاب تاریخ شمسی" />
+                    <input type="text" id="txDate" readonly placeholder="انتخاب تاریخ شمسی" />
                     <span class="jdp-icon">📅</span>
                   </div>
                 </div>
@@ -1192,7 +1192,7 @@
                 <div>
                   <label>تاریخ (شمسی)</label>
                   <div class="jdp-input-wrap" onclick="openJdp('payDate')">
-                    <input type="text" id="payDate" readonly required placeholder="انتخاب تاریخ" />
+                    <input type="text" id="payDate" readonly placeholder="انتخاب تاریخ" />
                     <span class="jdp-icon">📅</span>
                   </div>
                 </div>
@@ -1444,7 +1444,7 @@
         <div>
           <label>تاریخ (شمسی)</label>
           <div class="jdp-input-wrap" onclick="openJdp('editPayDate')">
-            <input type="text" id="editPayDate" readonly required />
+            <input type="text" id="editPayDate" readonly />
             <span class="jdp-icon">📅</span>
           </div>
         </div>
@@ -2286,7 +2286,10 @@
       nextPurNumber = m ? (parseInt(m[1], 10) + 1) : (nextPurNumber + 1);
       localStorage.setItem('cable_next_pur_num', String(nextPurNumber));
       purDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '' }];
-      e.target.reset(); document.getElementById('purDate').value = getTodayJalaliStr(); document.getElementById('purNumber').value = String(nextPurNumber);
+      document.getElementById('purSupplier').value = '';
+      document.getElementById('purNote').value = '';
+      document.getElementById('purDate').value = getTodayJalaliStr();
+      document.getElementById('purNumber').value = String(nextPurNumber);
       renderPurDraftItems(); updatePurPreview(); saveLocal(); renderAll(); syncToSheet();
       alert(`فاکتور خرید شماره ${number} ثبت شد.`);
     }
@@ -2510,21 +2513,45 @@
       document.getElementById('payBtnIn').className = 'pay-opt' + (type === 'in' ? ' active-in' : '');
       document.getElementById('payBtnOut').className = 'pay-opt' + (type === 'out' ? ' active-out' : '');
     }
+
     function addPayment(e) {
       e.preventDefault();
-      const type = document.getElementById('payType').value;
-      const date = document.getElementById('payDate').value.trim() || getTodayJalaliStr();
-      const party = document.getElementById('payParty').value.trim();
-      const amount = parseNum(document.getElementById('payAmount').value);
-      const category = document.getElementById('payCategory').value;
-      const method = document.getElementById('payMethod').value;
-      const ref = document.getElementById('payRef').value.trim();
-      const note = document.getElementById('payNote').value.trim();
-      if (!party || amount <= 0) return alert('نام طرف حساب و مبلغ معتبر را وارد کنید.');
-      payments.unshift({ id: 'PAY-' + Date.now(), type, date, party, amount, category, method, ref, note });
-      ensureCustomerSaved(party); e.target.reset(); document.getElementById('payDate').value = getTodayJalaliStr(); setPayType(type);
-      saveLocal(); renderAll(); syncToSheet();
+      try {
+        const type = document.getElementById('payType').value || 'out';
+        const date = (document.getElementById('payDate').value || '').trim() || getTodayJalaliStr();
+        const party = (document.getElementById('payParty').value || '').trim();
+        const amount = parseNum(document.getElementById('payAmount').value || '');
+        const category = document.getElementById('payCategory').value;
+        const method = document.getElementById('payMethod').value;
+        const ref = (document.getElementById('payRef').value || '').trim();
+        const note = (document.getElementById('payNote').value || '').trim();
+
+        if (!party) return alert('لطفاً نام شخص / طرف‌حساب را وارد کنید.');
+        if (amount <= 0) return alert('لطفاً مبلغ معتبر (بزرگ‌تر از صفر) وارد کنید.');
+
+        payments.unshift({
+          id: 'PAY-' + Date.now(),
+          type, date, party, amount, category, method, ref, note
+        });
+
+        ensureCustomerSaved(party);
+        saveLocal();
+        renderAll();
+        syncToSheet();
+
+        document.getElementById('payParty').value = '';
+        document.getElementById('payAmount').value = '';
+        document.getElementById('payRef').value = '';
+        document.getElementById('payNote').value = '';
+        document.getElementById('payDate').value = getTodayJalaliStr();
+        setPayType(type);
+
+        alert(`تراکنش ${type === 'in' ? 'دریافت' : 'پرداخت'} به مبلغ ${fmt(amount)} ریال برای «${party}» ثبت شد ✓`);
+      } catch (err) {
+        alert('خطا در ثبت تراکنش: ' + err.message);
+      }
     }
+
     function deletePayment(id) { if (!confirm('این تراکنش حذف شود؟')) return; payments = payments.filter(p => p.id !== id); saveLocal(); renderAll(); syncToSheet(); }
     function renderPayments() {
       const fType = document.getElementById('payFilterType').value;
@@ -2610,8 +2637,11 @@
         is10Paid, isBuyPaid: false, linkCode: usedCode
       });
       selectedPurchaseIds.clear(); txDraftItems = [{ size: '', meters: '', unit: 'متر', sellPrice: '' }];
-      e.target.reset(); document.getElementById('txDate').value = getTodayJalaliStr();
-      incrementSequentialCounters(usedCode); renderTxDraftItems(); renderPurchasePicker(); updatePreview(); renderAll(); syncToSheet();
+      document.getElementById('txCustomer').value = '';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txIs10Paid').checked = false;
+      document.getElementById('txDate').value = getTodayJalaliStr();
+      incrementSequentialCounters(usedCode); renderTxDraftItems(); renderPurchasePicker(); updatePreview(); saveLocal(); renderAll(); syncToSheet();
       alert(`فاکتور فروش شماره ${usedCode} ثبت شد.`);
     }
 
@@ -2643,7 +2673,7 @@
         netProfit: finalSellTotal > 0 ? finalSellTotal * (1 - OWNER_SHARE_RATE) : 0,
         linkedPurchaseIds: [], linkedPurchaseNumbers: [], is10Paid: false, isBuyPaid: false, linkCode: usedInvCode
       });
-      renderInvoicePreview(); incrementSequentialCounters(usedInvCode, usedDocCode); renderAll(); syncToSheet();
+      renderInvoicePreview(); incrementSequentialCounters(usedInvCode, usedDocCode); saveLocal(); renderAll(); syncToSheet();
       alert(`فاکتور شماره ${usedInvCode} ذخیره شد!`);
     }
 
