@@ -2055,9 +2055,29 @@
     };
     const jalaliMonthLength = (jy, jm) => jm <= 6 ? 31 : (jm <= 11 ? 30 : (isJalaliLeap(jy) ? 30 : 29));
     const pad2 = (n) => String(n).padStart(2, '0');
-    const getTodayJalaliArr = () => { const d = new Date(); return g2j(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
-    const formatJDate = (y, m, d) => `${y}/${pad2(m)}/${pad2(d)}`;
-    const getTodayJalaliStr = () => { const [y, m, d] = getTodayJalaliArr(); return formatJDate(y, m, d); };
+    const getTodayJalaliArr = () => {
+      const parts = new Intl.DateTimeFormat('fa-IR-u-nu-latn', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const y = parseInt(parts.find(p => p.type === 'year').value, 10);
+      const m = parseInt(parts.find(p => p.type === 'month').value, 10);
+      const d = parseInt(parts.find(p => p.type === 'day').value, 10);
+      return [y, m, d];
+    };
+    const formatJDate = (y, m, d) => {
+      const ny = Number(y), nm = Number(m), nd = Number(d);
+      if (isNaN(ny) || isNaN(nm) || isNaN(nd)) {
+        const [ty, tm, td] = getTodayJalaliArr();
+        return `${ty}/${pad2(tm)}/${pad2(td)}`;
+      }
+      return `${ny}/${pad2(nm)}/${pad2(nd)}`;
+    };
+    const getTodayJalaliStr = () => {
+      const [y, m, d] = getTodayJalaliArr();
+      return `${y}/${pad2(m)}/${pad2(d)}`;
+    };
     const normalizeJalaliInput = (val, fallbackToday = true) => {
       if (!val) return fallbackToday ? getTodayJalaliStr() : '';
       const clean = toEnDigits(String(val)).trim().replace(/-/g, '/');
