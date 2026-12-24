@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -41,7 +40,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================== صفحه لاگین تمام‌صفحه ================== */
     .auth-gate {
       position: fixed;
       inset: 0;
@@ -111,7 +109,6 @@
 
     .app-shell { display: flex; min-height: 100vh; }
 
-    /* ================== سایدبار سرمه‌ای دسکتاپ ================== */
     .sidebar {
       width: 256px; flex-shrink: 0;
       background: linear-gradient(180deg, #070f20 0%, #0e1c36 60%, #142544 100%);
@@ -188,7 +185,6 @@
       border-color: rgba(245, 158, 11, 0.35);
     }
 
-    /* ================== ستون اصلی ================== */
     .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
     .topbar {
@@ -232,7 +228,6 @@
     .profile-name { font-size: 0.79rem; font-weight: 800; color: #fff; line-height: 1.2; }
     .profile-role { font-size: 0.67rem; color: #94a3b8; }
 
-    /* الهام ظریف از نوار وضعیت کلاسیک تصویر */
     .hotkey-strip {
       background: #0b162c;
       color: #cbd5e1;
@@ -259,7 +254,6 @@
 
     .stage { padding: 20px 24px 104px; flex: 1; }
 
-    /* الهام ظریف از کادر ترمینال اطلاعاتی تصویر */
     .classic-info-strip {
       background: linear-gradient(90deg, #070f20 0%, #0e1c36 100%);
       color: #e2e8f0;
@@ -277,7 +271,6 @@
     }
     .classic-info-strip strong { color: #6ee7b7; }
 
-    /* ================== هدر شیشه‌ای داشبورد ================== */
     .hero-card {
       background:
         radial-gradient(circle at 82% 22%, rgba(59, 130, 246, 0.28) 0%, transparent 45%),
@@ -318,7 +311,6 @@
     .hcb-steps { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 0.72rem; color: #cbd5e1; }
     .hcb-step.done { color: #93c5fd; font-weight: 700; }
 
-    /* ================== فیلتر سگمنت‌دار ================== */
     .segment-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--card); border: 1px solid var(--border);
@@ -332,7 +324,6 @@
     }
     .seg-btn.active { background: var(--navy-deep); color: #fff; box-shadow: 0 4px 12px rgba(7,15,32,0.18); }
 
-    /* ================== ۴ کارت KPI ================== */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 18px; }
     .kpi-card {
       background: var(--card); border: 1px solid var(--border);
@@ -353,7 +344,6 @@
     .mini-bars i { flex: 1; background: #cbd5e1; border-radius: 3px; display: block; }
     .mini-bars i.hi { background: var(--navy-deep); }
 
-    /* ================== نمودارها ================== */
     .charts-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 18px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
@@ -370,7 +360,6 @@
     .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 0.81rem; font-weight: 600; }
     .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-left: 7px; }
 
-    /* ================== ردیف پایین داشبورد ================== */
     .bottom-row { display: grid; grid-template-columns: 1fr 1.55fr 1fr; gap: 16px; }
     .review-list { display: flex; flex-direction: column; gap: 9px; }
     .review-item {
@@ -399,7 +388,6 @@
     .quick-btn:hover { background: var(--navy-deep); color: #fff; border-color: var(--navy-deep); }
     .quick-btn span { font-size: 1.2rem; }
 
-    /* ================== حساب صاحب کار ================== */
     .owner-card {
       background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
       border: 1.5px solid #bfdbfe; border-radius: var(--radius-lg);
@@ -410,7 +398,6 @@
     .owner-stat-box span { display: block; font-size: 0.73rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .owner-stat-box strong { font-size: 1rem; font-weight: 900; color: var(--navy-deep); }
 
-    /* ================== فرم‌ها و ورودی‌ها ================== */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
     label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
     input, select, textarea {
@@ -425,7 +412,6 @@
     }
     .num-input { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 700; }
 
-    /* ================== Autocomplete ================== */
     .ac-wrap { position: relative; }
     .ac-list {
       position: absolute; top: calc(100% + 4px); right: 0; left: 0;
@@ -443,7 +429,6 @@
     .ac-item small { color: var(--muted); font-size: 0.72rem; }
     .ac-empty { padding: 9px 12px; font-size: 0.78rem; color: var(--muted); text-align: center; }
 
-    /* ================== انتخاب چندتایی فاکتورهای خرید ================== */
     .pur-picker-box {
       background: var(--surface-soft); border: 1.5px solid #cbd5e1;
       border-radius: 14px; padding: 14px; margin: 14px 0;
@@ -476,7 +461,6 @@
     .pay-opt.active-in { background: var(--green-soft); border-color: var(--green); color: #065f46; }
     .pay-opt.active-out { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
 
-    /* ================== دکمه‌ها ================== */
     .btn {
       background: linear-gradient(135deg, #070f20, #1a2f56); color: #fff; border: none; border-radius: 999px;
       padding: 9px 17px; font-size: 0.83rem; font-weight: 700; cursor: pointer; transition: 0.15s;
@@ -503,7 +487,6 @@
     .live-sum-item span { display: block; font-size: 0.73rem; color: var(--muted); margin-bottom: 2px; }
     .live-sum-item strong { font-size: 0.94rem; font-weight: 900; color: var(--navy-deep); }
 
-    /* ================== جدول‌ها ================== */
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
     th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -523,7 +506,6 @@
     .text-navy { color: var(--navy-deep) !important; }
     .text-orange { color: var(--orange) !important; }
 
-    /* ================== منوی کپسولی شناور پایین در موبایل ================== */
     .dock-wrapper {
       display: none;
       position: fixed;
@@ -594,7 +576,6 @@
       backdrop-filter: blur(2px); z-index: 85;
     }
 
-    /* ================== مودال‌ها و تقویم ================== */
     .modal-overlay, .jdp-overlay {
       position: fixed; inset: 0; background: rgba(7, 15, 32, 0.56); backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; overflow-y: auto;
@@ -617,7 +598,6 @@
     .jdp-day.selected { background: var(--navy-deep); color: #fff; font-weight: 800; }
     .jdp-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
 
-    /* ================== پیش‌فاکتور و فاکتور ================== */
     .inv-paper {
       background: #ffffff; color: #0f172a; border-radius: 12px;
       box-shadow: 0 12px 34px rgba(0,0,0,0.12); max-width: 860px; width: 100%;
@@ -693,7 +673,6 @@
   </style>
 </head>
 <body class="locked">
-  <!-- ================== دروازه ورود (لاگین پیج تمام‌صفحه) ================== -->
   <div id="authGate" class="auth-gate">
     <div class="auth-card">
       <div class="auth-head">
@@ -774,7 +753,6 @@
   </div>
 
   <div class="app-shell">
-    <!-- سایدبار سرمه‌ای دسکتاپ -->
     <aside class="sidebar">
       <div class="brand-head">
         <div class="brand-logo">⚡</div>
@@ -805,7 +783,6 @@
       <button class="tab-btn" style="margin-top:4px; color:#fca5a5;" onclick="lockAppUI()"><span class="tab-ico">🔒</span> خروج و قفل</button>
     </aside>
 
-    <!-- ستون اصلی -->
     <div class="main-col">
       <header class="topbar">
         <div class="search-box">
@@ -826,7 +803,6 @@
         </div>
       </header>
 
-      <!-- نوار میانبر الهام‌گرفته از محیط کلاسیک -->
       <div class="hotkey-strip" aria-label="میانبرهای سریع">
         <div class="hotkey-items">
           <span class="hotkey-chip" onclick="switchTab('newTx')"><b>7</b> ثبت فروش</span>
@@ -840,7 +816,6 @@
       </div>
 
       <main class="stage">
-        <!-- ================= داشبورد ================= -->
         <section id="tab-dashboard">
           <div class="classic-info-strip">
             <div><strong>● ترمینال حسابداری فعال:</strong> کاربر <span id="stripUserName">کسری</span> | صاحب کار: <span id="stripOwnerName">علی</span></div>
@@ -972,7 +947,6 @@
           </div>
         </section>
 
-        <!-- ================= گزارش‌ها ================= -->
         <section id="tab-reports" class="hidden">
           <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px;">
             <div><strong style="font-size:0.9rem;">فیلتر ماه شمسی (برای سود ماهانه)</strong></div>
@@ -1035,7 +1009,6 @@
           </div>
         </section>
 
-        <!-- ================= فاکتور خرید ================= -->
         <section id="tab-purchases" class="hidden">
           <div class="card">
             <h2 class="card-title" style="margin-bottom:16px;">🚚 ثبت فاکتور خرید جدید (قابل لینک بعدی به فاکتور فروش)</h2>
@@ -1095,7 +1068,6 @@
           </div>
         </section>
 
-        <!-- ================= ثبت فاکتور فروش ================= -->
         <section id="tab-newTx" class="hidden">
           <div class="card">
             <h2 class="card-title" style="margin-bottom:16px;">📤 ثبت فاکتور فروش</h2>
@@ -1161,7 +1133,6 @@
           </div>
         </section>
 
-        <!-- ================= خزانه‌داری (دریافت و پرداخت) ================= -->
         <section id="tab-payments" class="hidden">
           <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
             <div class="kpi-card">
@@ -1271,7 +1242,6 @@
           </div>
         </section>
 
-        <!-- ================= پیش‌فاکتور و چاپ ================= -->
         <section id="tab-invoice" class="hidden">
           <div class="card no-print">
             <h2 class="card-title" style="margin-bottom:14px;">🖨️ صدور پیش‌فاکتور و فاکتور رسمی (ریال)</h2>
@@ -1333,7 +1303,6 @@
           <div id="invoicePreviewContainer"></div>
         </section>
 
-        <!-- ================= لیست فاکتورها (یکپارچه + تفکیکی) ================= -->
         <section id="tab-transactions" class="hidden">
           <div class="card">
             <div class="card-head">
@@ -1390,7 +1359,6 @@
           </div>
         </section>
 
-        <!-- ================= مشتریان ================= -->
         <section id="tab-customers" class="hidden">
           <div class="card">
             <h2 class="card-title" style="margin-bottom:14px;">➕ افزودن مشتری / طرف‌حساب جدید</h2>
@@ -1418,10 +1386,8 @@
     </div>
   </div>
 
-  <!-- پس‌زمینه تیره هنگام باز شدن منوی + -->
   <div id="fabBackdrop" class="fab-backdrop hidden" onclick="closeFabMenu()"></div>
 
-  <!-- منوی کپسولی شناور پایین موبایل -->
   <div class="dock-wrapper">
     <div id="fabMenu" class="fab-menu hidden">
       <button type="button" class="fab-menu-btn" onclick="openFromFab('purchases')">🚚 ثبت فاکتور خرید</button>
@@ -1438,7 +1404,6 @@
     </nav>
   </div>
 
-  <!-- مودال ویرایش دریافت / پرداخت -->
   <div id="editPayModal" class="modal-overlay hidden" onclick="if(event.target===this) closeEditPayModal()">
     <div class="card" style="max-width:540px; width:100%;">
       <h2 class="card-title" style="margin-bottom:14px;">✏️ ویرایش تراکنش دریافت / پرداخت</h2>
@@ -1507,7 +1472,6 @@
     </div>
   </div>
 
-  <!-- مودال ویرایش کامل فاکتور فروش -->
   <div id="editTxModal" class="modal-overlay hidden" onclick="if(event.target===this) closeEditTxModal()">
     <div class="card" style="max-width:780px; width:100%; max-height:92vh; overflow-y:auto;">
       <h2 class="card-title" id="editTxModalTitle" style="margin-bottom:14px;">✏️ ویرایش کامل فاکتور فروش و لینک خرید</h2>
@@ -1549,7 +1513,6 @@
     </div>
   </div>
 
-  <!-- مودال پیش‌نمایش عکس برای ذخیره در آیفون -->
   <div id="imgPreviewModal" class="modal-overlay hidden" onclick="if(event.target===this) closeImgPreviewModal()">
     <div class="card" style="max-width:740px; width:100%; max-height:92vh; overflow-y:auto; text-align:center;">
       <h2 class="card-title" style="justify-content:center; margin-bottom:8px;">🖼 خروجی عکس آماده است</h2>
@@ -1562,7 +1525,6 @@
     </div>
   </div>
 
-  <!-- مودال تقویم مدرن شمسی -->
   <div id="jdpModal" class="jdp-overlay hidden" onclick="if(event.target===this) closeJdp()">
     <div class="jdp-card">
       <div class="jdp-header">
@@ -1582,7 +1544,6 @@
     </div>
   </div>
 
-  <!-- مودال تنظیمات -->
   <div id="settingsModal" class="modal-overlay hidden">
     <div class="card" style="max-width:600px; width:100%; max-height:92vh; overflow-y:auto;">
       <h2 class="card-title" style="margin-bottom:14px;">⚙️ تنظیمات فروشگاه، صاحب کار، امنیت، همکاران و حافظه</h2>
@@ -1642,7 +1603,6 @@
     const OWNER_SHARE_RATE = 0.10;
     const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 
-    /* ================== احراز هویت پیشرفته (PBKDF2 + AES-GCM + TOTP + Lockout) ================== */
     const AUTH_KEYS = {
       users: 'kasra_sec_users_v2',
       lockout: 'kasra_sec_lockout_v2',
@@ -1994,7 +1954,6 @@
     const getPersianTime = () => new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
     const fmt = (n) => Math.round(n || 0).toLocaleString('fa-IR');
 
-    /* ================== تقویم شمسی ================== */
     let jdpTargetId = null, jdpCallback = null, jdpCurY = 1405, jdpCurM = 9;
     function openJdp(inputId, cb = null) {
       jdpTargetId = inputId; jdpCallback = cb;
@@ -2030,7 +1989,6 @@
     function jdpPick(str) { document.getElementById(jdpTargetId).value = str; closeJdp(); if (typeof jdpCallback === 'function') jdpCallback(); }
     function jdpSelectToday() { jdpPick(getTodayJalaliStr()); }
 
-    /* ================== منوی دوتایی دکمه + پایین موبایل ================== */
     function toggleFabMenu() {
       const menu = document.getElementById('fabMenu');
       const bd = document.getElementById('fabBackdrop');
@@ -2046,7 +2004,6 @@
     }
     function openFromFab(tabId) { closeFabMenu(); switchTab(tabId); }
 
-    /* ================== حافظه دائمی ================== */
     let purchases = JSON.parse(localStorage.getItem('cable_purchases_v1')) || [];
     let transactions = JSON.parse(localStorage.getItem('cable_tx_v1')) || [];
     let payments = JSON.parse(localStorage.getItem('cable_payments_v1')) || [];
@@ -2767,7 +2724,7 @@
           if (data.nextInvNumber) { nextInvNumber = Number(data.nextInvNumber); localStorage.setItem('cable_next_inv_num', String(nextInvNumber)); }
           if (data.nextPurNumber) { nextPurNumber = Number(data.nextPurNumber); localStorage.setItem('cable_next_pur_num', String(nextPurNumber)); }
           if (data.nextDocNumber) { nextDocNumber = Number(data.nextDocNumber); localStorage.setItem('cable_next_doc_num', String(nextDocNumber)); }
-          saveLocal(); applyCurrentCountersToInputs(); renderAll(); renderInvoicePreview(); syncToSheet(); alert('بکاپ با موفقیت بازیابی شد!');
+          saveLocal(); applyCurrentCountersToInputs(); renderAll(); renderInvoicePreview(); alert('بکاپ با موفقیت بازیابی شد!');
         } catch (err) { alert('فایل بکاپ نامعتبر است.'); }
       };
       reader.readAsText(file);
@@ -2777,11 +2734,12 @@
       purchases = []; transactions = []; payments = []; customers = []; invItems = []; selectedPurchaseIds.clear();
       nextInvNumber = 1; nextPurNumber = 101; nextDocNumber = 1;
       localStorage.setItem('cable_next_inv_num', '1'); localStorage.setItem('cable_next_pur_num', '101'); localStorage.setItem('cable_next_doc_num', '1');
-      saveLocal(); applyCurrentCountersToInputs(); renderInvItemsEditor(); renderInvoicePreview(); renderAll(); syncToSheet(); closeSettings();
+      saveLocal(); applyCurrentCountersToInputs(); renderInvItemsEditor(); renderInvoicePreview(); renderAll(); closeSettings();
       alert('کل اطلاعات خام شد.');
     }
 
     function updateStatus(msg, online) { const el = document.getElementById('syncStatus'); el.textContent = msg; el.className = 'sync-pill' + (online ? '' : ' offline'); }
+
     async function loadFromSheet() {
       if (!sheetUrl) return;
       try {
@@ -2812,6 +2770,7 @@
       renderAll();
       renderInvoicePreview();
     }
+
     async function syncToSheet() {
       saveLocal();
       if (!sheetUrl) return;
@@ -2834,6 +2793,7 @@
         updateStatus('● حافظه محلی فعال', false);
       }
     }
+
     function saveLocal() {
       localStorage.setItem('cable_purchases_v1', JSON.stringify(purchases));
       localStorage.setItem('cable_tx_v1', JSON.stringify(transactions));
@@ -2859,6 +2819,7 @@
         }
       }
     }
+
     function addCustomerManual(e) {
       e.preventDefault();
       const name = document.getElementById('custName').value.trim();
@@ -2877,6 +2838,7 @@
       renderAll();
       syncToSheet();
     }
+
     function deleteCustomer(name) {
       if (!confirm(`مشتری «${name}» حذف شود؟`)) return;
       customers = customers.filter(c => c.name !== name);
@@ -2884,6 +2846,7 @@
       renderAll();
       syncToSheet();
     }
+
     function onInvCustomerChange() {
       const name = document.getElementById('invCustomer').value.trim(), found = customers.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
       if (found) { if (found.phone) document.getElementById('invCustPhone').value = found.phone; if (found.note) document.getElementById('invCustAddr').value = found.note; }
@@ -3141,4 +3104,3 @@
   </script>
 </body>
 </html>
-```
