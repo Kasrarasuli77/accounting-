@@ -75,6 +75,19 @@
       color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.55rem;
       box-shadow: 0 12px 26px rgba(37, 99, 235, 0.32);
     }
+    .auth-version-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--navy-soft);
+      font-size: 0.7rem;
+      font-weight: 800;
+      direction: ltr;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     .auth-err {
       background: var(--red-soft); color: #991b1b; border: 1px solid #fecaca;
       border-radius: 11px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700; margin-bottom: 12px;
@@ -182,10 +195,18 @@
       font-size: 0.71rem; padding: 6px 10px; border-radius: 9px;
       background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.3); text-align: center;
+      cursor: pointer;
     }
     .sync-pill.offline {
       background: rgba(245, 158, 11, 0.18); color: #fcd34d;
       border-color: rgba(245, 158, 11, 0.35);
+    }
+    .sync-last-time {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.66rem;
+      color: #6ee7b7;
+      opacity: 0.9;
     }
 
     .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -209,6 +230,41 @@
     .search-ico { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); opacity: 0.7; font-size: 0.9rem; }
 
     .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .top-sync-btn {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      border-radius: 12px;
+      padding: 5px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.25;
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .top-sync-btn:hover { background: rgba(16, 185, 129, 0.24); }
+    .top-sync-btn.offline {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+    }
+    .top-sync-btn.loading {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.42);
+      color: #93c5fd;
+    }
+    .top-sync-sub {
+      font-size: 0.62rem;
+      font-weight: 600;
+      opacity: 0.92;
+      color: #34d399;
+    }
+    .top-sync-btn.offline .top-sync-sub { color: #fde68a; }
+    .top-sync-btn.loading .top-sync-sub { color: #bfdbfe; }
+
     .top-date-chip {
       background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
       padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; color: #e2e8f0; font-weight: 600;
@@ -584,8 +640,12 @@
       position: fixed; inset: 0; background: rgba(7, 15, 32, 0.56); backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; overflow-y: auto;
     }
-    .jdp-input-wrap { position: relative; }
-    .jdp-input-wrap input { cursor: pointer; padding-left: 34px; font-weight: 700; color: var(--navy-deep); }
+    .jdp-input-wrap { position: relative; display: flex; align-items: center; }
+    .jdp-input-wrap input { padding-left: 38px; font-weight: 700; color: var(--navy-deep); direction: ltr; text-align: right; }
+    .jdp-icon-btn {
+      position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; cursor: pointer; font-size: 1rem; padding: 4px; line-height: 1;
+    }
     .jdp-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 0.95rem; }
     .jdp-card {
       background: #fff; border: 1px solid var(--border); border-radius: 18px;
@@ -675,6 +735,7 @@
       .search-box { min-width: 0; flex: 1; max-width: none; }
       .topbar-right { gap: 6px; flex-shrink: 0; }
       .top-date-chip, .profile-role { display: none; }
+      .top-sync-btn { padding: 4px 8px; font-size: 0.65rem; }
       .profile-name { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .kpi-card { min-width: 0; padding: 14px 12px; }
@@ -706,6 +767,7 @@
         <div class="auth-badge">🛡️</div>
         <h2 style="margin:0; font-size:1.18rem; font-weight:900; color:var(--navy-deep);">ورود امن به سیستم حسابداری</h2>
         <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">برق و صنعت کسری • PBKDF2 + AES-GCM + TOTP</div>
+        <span id="appVersionBadge" class="auth-version-pill">v1.1.0</span>
       </div>
 
       <div id="authMsg" class="hidden"></div>
@@ -803,7 +865,10 @@
       <div class="side-promo">
         <strong>مدیریت هوشمند مالی</strong>
         <span id="activeUserLabel">هماهنگ با گوگل شیت</span>
-        <div id="syncStatus" class="sync-pill">● آماده به کار</div>
+        <div id="syncStatus" class="sync-pill" onclick="loadFromSheet()" title="برای همگام‌سازی کلیک کنید">
+          <span id="syncStatusMain">● آماده به کار</span>
+          <span id="syncLastTimeSide" class="sync-last-time"></span>
+        </div>
       </div>
 
       <button class="tab-btn" style="margin-top:8px;" onclick="openSettings()"><span class="tab-ico">⚙️</span> تنظیمات</button>
@@ -817,6 +882,10 @@
           <input type="search" id="globalSearch" name="q_search" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="جستجو در فاکتورها، مشتریان و تراکنش‌ها..." oninput="handleGlobalSearch(this.value)" />
         </div>
         <div class="topbar-right">
+          <button type="button" id="topSyncBtn" class="top-sync-btn" onclick="loadFromSheet()" title="کلیک برای اتصال و به‌روزرسانی از گوگل شیت">
+            <span id="topSyncMain">● متصل به گوگل شیت</span>
+            <span id="topSyncSub" class="top-sync-sub">آخرین به‌روزرسانی: —</span>
+          </button>
           <div class="top-date-chip" id="topDatePill">📅 —</div>
           <button type="button" class="top-icon-btn" onclick="openSettings()" title="تنظیمات (Alt+S)">⚙</button>
           <button type="button" class="top-icon-btn" onclick="lockAppUI()" title="خروج و قفل">🔒</button>
@@ -1190,10 +1259,10 @@
 
               <div class="form-grid" style="margin-bottom:13px;">
                 <div>
-                  <label>تاریخ (شمسی)</label>
-                  <div class="jdp-input-wrap" onclick="openJdp('payDate')">
-                    <input type="text" id="payDate" readonly placeholder="انتخاب تاریخ" />
-                    <span class="jdp-icon">📅</span>
+                  <label>تاریخ (شمسی - قابل ویرایش دستی یا تقویم)</label>
+                  <div class="jdp-input-wrap">
+                    <input type="text" id="payDate" placeholder="مثلاً: 1405/10/03" inputmode="numeric" />
+                    <button type="button" class="jdp-icon-btn" onclick="openJdp('payDate')" title="انتخاب از تقویم">📅</button>
                   </div>
                 </div>
                 <div class="ac-wrap">
@@ -1442,10 +1511,10 @@
 
       <div class="form-grid" style="margin-bottom:12px;">
         <div>
-          <label>تاریخ (شمسی)</label>
-          <div class="jdp-input-wrap" onclick="openJdp('editPayDate')">
-            <input type="text" id="editPayDate" readonly />
-            <span class="jdp-icon">📅</span>
+          <label>تاریخ (شمسی - قابل ویرایش دستی یا تقویم)</label>
+          <div class="jdp-input-wrap">
+            <input type="text" id="editPayDate" placeholder="مثلاً: 1405/10/03" inputmode="numeric" />
+            <button type="button" class="jdp-icon-btn" onclick="openJdp('editPayDate')" title="انتخاب از تقویم">📅</button>
           </div>
         </div>
         <div>
@@ -1626,6 +1695,7 @@
   </div>
 
   <script>
+    const APP_VERSION = 'v1.1.0';
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzO3EqhcxRwvTrO0V3Vfpvphk5ZsSqJxNujc3YjtEp5G63ErzRvOOAOt00sQqKF9tU5_g/exec';
     const OWNER_SHARE_RATE = 0.10;
     const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -1641,6 +1711,12 @@
     let currentSessionUser = null;
     let pendingProvisionSecret = '';
     let lastActivityTs = Date.now();
+    let lastSyncTimeStr = localStorage.getItem('cable_last_sync_time') || '';
+
+    function setAppVersionDisplay() {
+      const badge = document.getElementById('appVersionBadge');
+      if (badge) badge.textContent = APP_VERSION;
+    }
 
     function clearGlobalSearchSafely() {
       globalQuery = '';
@@ -1823,6 +1899,7 @@
     }
 
     window.addEventListener('load', () => {
+      setAppVersionDisplay();
       clearGlobalSearchSafely();
       setTimeout(clearGlobalSearchSafely, 300);
     });
@@ -1981,14 +2058,37 @@
     const getTodayJalaliArr = () => { const d = new Date(); return g2j(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
     const formatJDate = (y, m, d) => `${y}/${pad2(m)}/${pad2(d)}`;
     const getTodayJalaliStr = () => { const [y, m, d] = getTodayJalaliArr(); return formatJDate(y, m, d); };
+    const normalizeJalaliInput = (val, fallbackToday = true) => {
+      if (!val) return fallbackToday ? getTodayJalaliStr() : '';
+      const clean = toEnDigits(String(val)).trim().replace(/-/g, '/');
+      if (/nan/i.test(clean)) return fallbackToday ? getTodayJalaliStr() : '';
+      const parts = clean.split('/');
+      if (parts.length === 3) {
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10);
+        let d = parseInt(parts[2], 10);
+        if (!isNaN(y) && !isNaN(m) && !isNaN(d) && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+          if (y > 1700) {
+            const [jy, jm, jd] = g2j(y, m, d);
+            return formatJDate(jy, jm, jd);
+          }
+          if (y < 100) y = 1400 + y;
+          return formatJDate(y, m, d);
+        }
+      }
+      return fallbackToday ? getTodayJalaliStr() : clean;
+    };
     const toJalaliDisplay = (dateStr) => {
-      if (!dateStr) return '-';
-      const s = String(dateStr).trim();
-      if (s.includes('/')) return s;
+      if (!dateStr) return getTodayJalaliStr();
+      const s = toEnDigits(String(dateStr)).trim();
+      if (!s || /nan/i.test(s)) return getTodayJalaliStr();
+      if (s.includes('/')) return normalizeJalaliInput(s, true);
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
         const [y, m, d] = s.slice(0, 10).split('-').map(Number);
-        if (y > 1700) { const [jy, jm, jd] = g2j(y, m, d); return formatJDate(jy, jm, jd); }
-        return `${y}/${pad2(m)}/${pad2(d)}`;
+        if (!isNaN(y) && !isNaN(m) && !isNaN(d)) {
+          if (y > 1700) { const [jy, jm, jd] = g2j(y, m, d); return formatJDate(jy, jm, jd); }
+          return formatJDate(y, m, d);
+        }
       }
       return s;
     };
@@ -2003,7 +2103,7 @@
     let jdpTargetId = null, jdpCallback = null, jdpCurY = 1405, jdpCurM = 9;
     function openJdp(inputId, cb = null) {
       jdpTargetId = inputId; jdpCallback = cb;
-      const val = document.getElementById(inputId).value.trim();
+      const val = normalizeJalaliInput(document.getElementById(inputId).value.trim(), false);
       if (val && /^\d{4}\/\d{2}\/\d{2}$/.test(val)) { const [y, m] = val.split('/').map(Number); jdpCurY = y; jdpCurM = m; }
       else { const [ty, tm] = getTodayJalaliArr(); jdpCurY = ty; jdpCurM = tm; }
       document.getElementById('jdpMonthSelect').innerHTML = J_MONTHS.map((mn, i) => `<option value="${i+1}" ${i+1===jdpCurM?'selected':''}>${mn}</option>`).join('');
@@ -2024,7 +2124,7 @@
       const startOffset = (new Date(gy, gm - 1, gd).getDay() + 1) % 7;
       const daysCount = jalaliMonthLength(jdpCurY, jdpCurM);
       const [ty, tm, td] = getTodayJalaliArr();
-      const selectedVal = document.getElementById(jdpTargetId).value.trim();
+      const selectedVal = normalizeJalaliInput(document.getElementById(jdpTargetId).value.trim(), false);
       let html = ''; for (let i = 0; i < startOffset; i++) html += `<div></div>`;
       for (let d = 1; d <= daysCount; d++) {
         const str = formatJDate(jdpCurY, jdpCurM, d);
@@ -2250,7 +2350,7 @@
       const amount = parseNum(document.getElementById('editPayAmount').value);
       if (!party || amount <= 0) return alert('نام طرف حساب و مبلغ معتبر را وارد کنید.');
       p.type = document.getElementById('editPayType').value;
-      p.date = document.getElementById('editPayDate').value.trim() || p.date;
+      p.date = normalizeJalaliInput(document.getElementById('editPayDate').value.trim(), true);
       p.party = party; p.amount = amount;
       p.category = document.getElementById('editPayCategory').value;
       p.method = document.getElementById('editPayMethod').value;
@@ -2288,7 +2388,7 @@
     }
     function addPurchaseInvoice(e) {
       e.preventDefault();
-      const date = document.getElementById('purDate').value.trim() || getTodayJalaliStr();
+      const date = normalizeJalaliInput(document.getElementById('purDate').value.trim(), true);
       const supplier = document.getElementById('purSupplier').value.trim();
       const number = document.getElementById('purNumber').value.trim() || String(nextPurNumber);
       const note = document.getElementById('purNote').value.trim();
@@ -2404,7 +2504,7 @@
       const tx = transactions.find(t => t.id === editingTxId); if (!tx) return;
       const newCust = document.getElementById('editTxCustomer').value.trim();
       if (newCust) { tx.customer = newCust; ensureCustomerSaved(newCust); }
-      tx.date = document.getElementById('editTxDate').value.trim() || tx.date;
+      tx.date = normalizeJalaliInput(document.getElementById('editTxDate').value.trim(), true);
       tx.linkCode = document.getElementById('editTxLinkCode').value.trim() || tx.linkCode;
       tx.note = document.getElementById('editTxNote').value.trim();
       let totalMeters = 0, sellTotal = 0;
@@ -2507,6 +2607,9 @@
       renderTxDraftItems();
       renderInvItemsEditor();
       renderInvoicePreview();
+      if (lastSyncTimeStr) {
+        updateStatus('● متصل به گوگل شیت', 'online', lastSyncTimeStr);
+      }
       if (sheetUrl) loadFromSheet(); else renderAll();
     }
 
@@ -2516,7 +2619,11 @@
       document.getElementById('tab-' + id).classList.remove('hidden');
       document.querySelectorAll('.tab-btn, .dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
       if (id === 'invoice') { renderInvItemsEditor(); renderInvoicePreview(); }
-      if (id === 'payments') renderPayments();
+      if (id === 'payments') {
+        const pd = document.getElementById('payDate');
+        if (pd && (!pd.value.trim() || /nan/i.test(pd.value))) pd.value = getTodayJalaliStr();
+        renderPayments();
+      }
       if (id === 'newTx') renderPurchasePicker();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2538,7 +2645,7 @@
       e.preventDefault();
       try {
         const type = document.getElementById('payType').value || 'out';
-        const date = (document.getElementById('payDate').value || '').trim() || getTodayJalaliStr();
+        const date = normalizeJalaliInput(document.getElementById('payDate').value, true);
         const party = (document.getElementById('payParty').value || '').trim();
         const amount = parseNum(document.getElementById('payAmount').value || '');
         const category = document.getElementById('payCategory').value;
@@ -2574,6 +2681,8 @@
 
     function deletePayment(id) { if (!confirm('این تراکنش حذف شود؟')) return; payments = payments.filter(p => p.id !== id); saveLocal(); renderAll(); syncToSheet(); }
     function renderPayments() {
+      const pd = document.getElementById('payDate');
+      if (pd && (!pd.value.trim() || /nan/i.test(pd.value))) pd.value = getTodayJalaliStr();
       const fType = document.getElementById('payFilterType').value;
       const search = ((document.getElementById('paySearch').value || '') + ' ' + globalQuery).trim().toLowerCase();
       let totalIn = 0, totalOut = 0, cntIn = 0, cntOut = 0;
@@ -2637,7 +2746,7 @@
       e.preventDefault();
       const customer = document.getElementById('txCustomer').value.trim(); ensureCustomerSaved(customer);
       const note = document.getElementById('txNote').value.trim();
-      const jDate = document.getElementById('txDate').value.trim() || getTodayJalaliStr();
+      const jDate = normalizeJalaliInput(document.getElementById('txDate').value.trim(), true);
       const usedCode = document.getElementById('txLinkCode').value.trim() || String(nextInvNumber);
       const is10Paid = document.getElementById('txIs10Paid').checked;
       const linkedPurNums = [], linkedPurIds = []; let buyTotal = 0;
@@ -2674,7 +2783,7 @@
       const usedInvCode = document.getElementById('invNumber').value.trim() || String(nextInvNumber);
       const usedDocCode = document.getElementById('invDocNum').value.trim() || String(nextDocNumber);
       const note = document.getElementById('invNote').value.trim();
-      const jDate = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
+      const jDate = normalizeJalaliInput(document.getElementById('invDate').value.trim(), true);
       let totalQty = 0, sellTotal = 0;
       const items = invItems.map(it => {
         const qty = Number(it.qty) || 0, price = Number(it.price) || 0, disc = Number(it.disc) || 0;
@@ -2815,12 +2924,38 @@
       alert('کل اطلاعات خام شد.');
     }
 
-    function updateStatus(msg, online) { const el = document.getElementById('syncStatus'); el.textContent = msg; el.className = 'sync-pill' + (online ? '' : ' offline'); }
+    function updateStatus(msg, state = 'online', timeStr = null) {
+      const isOnline = state === true || state === 'online';
+      const isLoading = state === 'loading';
+
+      const sideEl = document.getElementById('syncStatus');
+      const sideMain = document.getElementById('syncStatusMain');
+      const sideSub = document.getElementById('syncLastTimeSide');
+      if (sideEl && sideMain) {
+        sideMain.textContent = msg;
+        sideEl.className = 'sync-pill' + (!isOnline && !isLoading ? ' offline' : '');
+      }
+      if (sideSub) {
+        if (timeStr) sideSub.textContent = 'آخرین به‌روزرسانی: ساعت ' + timeStr;
+        else if (isLoading) sideSub.textContent = 'لطفاً صبر کنید...';
+      }
+
+      const topBtn = document.getElementById('topSyncBtn');
+      const topMain = document.getElementById('topSyncMain');
+      const topSub = document.getElementById('topSyncSub');
+      if (topBtn && topMain && topSub) {
+        topMain.textContent = msg;
+        topBtn.className = 'top-sync-btn' + (isLoading ? ' loading' : (!isOnline ? ' offline' : ''));
+        if (timeStr) topSub.textContent = 'آخرین به‌روزرسانی: ساعت ' + timeStr;
+        else if (isLoading) topSub.textContent = 'در حال دریافت اطلاعات...';
+        else if (!lastSyncTimeStr) topSub.textContent = 'آخرین به‌روزرسانی: —';
+      }
+    }
 
     async function loadFromSheet() {
       if (!sheetUrl) return;
       try {
-        updateStatus('● در حال دریافت...', true);
+        updateStatus('● در حال اتصال به گوگل شیت...', 'loading');
         const res = await fetch(sheetUrl);
         const data = await res.json();
         if (data.status === 'ok') {
@@ -2839,10 +2974,12 @@
             customers = data.customers;
           }
           saveLocal();
-          updateStatus('● متصل به گوگل شیت', true);
+          lastSyncTimeStr = getPersianTime();
+          localStorage.setItem('cable_last_sync_time', lastSyncTimeStr);
+          updateStatus('● متصل به گوگل شیت', 'online', lastSyncTimeStr);
         }
       } catch (e) {
-        updateStatus('● حافظه محلی فعال', false);
+        updateStatus('● حافظه محلی فعال', 'offline', lastSyncTimeStr || null);
       }
       renderAll();
       renderInvoicePreview();
@@ -2852,7 +2989,7 @@
       saveLocal();
       if (!sheetUrl) return;
       try {
-        updateStatus('● در حال ذخیره...', true);
+        updateStatus('● در حال اتصال به گوگل شیت...', 'loading');
         await fetch(sheetUrl, {
           method: 'POST',
           mode: 'no-cors',
@@ -2865,9 +3002,11 @@
             customers: customers
           })
         });
-        updateStatus('● ذخیره و بکاپ شد ✓', true);
+        lastSyncTimeStr = getPersianTime();
+        localStorage.setItem('cable_last_sync_time', lastSyncTimeStr);
+        updateStatus('● متصل به گوگل شیت', 'online', lastSyncTimeStr);
       } catch (e) {
-        updateStatus('● حافظه محلی فعال', false);
+        updateStatus('● حافظه محلی فعال', 'offline', lastSyncTimeStr || null);
       }
     }
 
@@ -2960,7 +3099,7 @@
       const note = document.getElementById('invNote').value.trim();
       const discPct = parseFloat(document.getElementById('invDiscountPct').value) || 0;
       const discAmtInput = parseNum(document.getElementById('invDiscountAmt').value);
-      const invDateStr = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
+      const invDateStr = normalizeJalaliInput(document.getElementById('invDate').value.trim(), true);
       const timeFa = getPersianTime();
       let subtotalNoDisc = 0, totalQty = 0, totalItemDisc = 0;
       const rowsHtml = invItems.map((it, idx) => {
@@ -3178,6 +3317,7 @@
     }
 
     (async function bootAuth() {
+      setAppVersionDisplay();
       await ensureDefaultAuthInitialized();
       try {
         const s = JSON.parse(sessionStorage.getItem(AUTH_KEYS.session) || 'null');
