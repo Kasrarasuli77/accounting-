@@ -710,14 +710,14 @@
 
       <div id="authMsg" class="hidden"></div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)">
+      <form id="loginForm" autocomplete="on" onsubmit="handleLogin(event)">
         <div style="margin-bottom:12px;">
-          <label>نام کاربری</label>
-          <input type="text" id="loginUser" required autocomplete="username" placeholder="نام کاربری" />
+          <label for="loginUser">نام کاربری</label>
+          <input type="text" id="loginUser" name="username" required autocomplete="username" placeholder="نام کاربری" />
         </div>
         <div style="margin-bottom:14px;">
-          <label>رمز عبور</label>
-          <input type="password" id="loginPass" required autocomplete="current-password" placeholder="رمز عبور" />
+          <label for="loginPass">رمز عبور</label>
+          <input type="password" id="loginPass" name="password" required autocomplete="current-password" placeholder="رمز عبور" />
         </div>
         <button type="submit" class="btn btn-blue" style="width:100%; padding:11px;">ورود به حساب</button>
         <div class="auth-links">
@@ -814,7 +814,7 @@
       <header class="topbar">
         <div class="search-box">
           <span class="search-ico">🔍</span>
-          <input type="text" id="globalSearch" placeholder="جستجو در فاکتورها، مشتریان و تراکنش‌ها..." oninput="handleGlobalSearch(this.value)" />
+          <input type="search" id="globalSearch" name="q_search" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="جستجو در فاکتورها، مشتریان و تراکنش‌ها..." oninput="handleGlobalSearch(this.value)" />
         </div>
         <div class="topbar-right">
           <div class="top-date-chip" id="topDatePill">📅 —</div>
@@ -1642,6 +1642,16 @@
     let pendingProvisionSecret = '';
     let lastActivityTs = Date.now();
 
+    function clearGlobalSearchSafely() {
+      globalQuery = '';
+      const gs = document.getElementById('globalSearch');
+      if (gs) {
+        gs.value = '';
+        gs.setAttribute('autocomplete', 'new-password');
+        if (document.activeElement !== gs) gs.setAttribute('readonly', 'readonly');
+      }
+    }
+
     function toHex(buf) { return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
     function fromHex(hex) { const out = new Uint8Array(hex.length / 2); for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16); return out; }
 
@@ -1785,12 +1795,15 @@
     function unlockAppUI() {
       document.body.classList.remove('locked');
       document.getElementById('authGate').classList.add('hidden');
+      clearGlobalSearchSafely();
       const u = currentSessionUser || 'ادمین';
       document.getElementById('activeUserLabel').textContent = 'کاربر: ' + u;
       document.getElementById('topUserName').textContent = currentSessionUser || 'کسری';
       document.getElementById('stripUserName').textContent = u;
       lastActivityTs = Date.now();
       if (!appInitialized) { appInitialized = true; init(); }
+      else { renderAll(); }
+      setTimeout(clearGlobalSearchSafely, 150);
     }
     function lockAppUI() {
       sessionStorage.removeItem(AUTH_KEYS.session);
@@ -1800,6 +1813,7 @@
       if (gate) gate.classList.remove('hidden');
       const lp = document.getElementById('loginPass');
       if (lp) lp.value = '';
+      clearGlobalSearchSafely();
       if (typeof closeFabMenu === 'function') closeFabMenu();
       ['settingsModal', 'editTxModal', 'editPayModal', 'imgPreviewModal', 'jdpModal'].forEach(id => {
         const el = document.getElementById(id);
@@ -1807,6 +1821,11 @@
       });
       showAuthMode('login');
     }
+
+    window.addEventListener('load', () => {
+      clearGlobalSearchSafely();
+      setTimeout(clearGlobalSearchSafely, 300);
+    });
 
     setInterval(() => {
       const clockEl = document.getElementById('liveClockPill');
@@ -1926,7 +1945,7 @@
     }
 
     function g2j(gy, gm, gd) {
-      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      const g_d_m = [0, 31, 59, 90, 120, 151, 212, 243, 273, 304, 334];
       let jy = gy <= 1600 ? 0 : 979; gy -= gy <= 1600 ? 621 : 1600;
       const gy2 = gm > 2 ? gy + 1 : gy;
       let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
@@ -2480,6 +2499,7 @@
       document.getElementById('sideBrandTitle').textContent = sellerName;
       document.getElementById('sideBrandSub').textContent = sellerSub;
       document.getElementById('stripOwnerName').textContent = ownerName;
+      clearGlobalSearchSafely();
       syncSequentialCountersFromTx();
       initReportFilter();
       setDashRange('all');
