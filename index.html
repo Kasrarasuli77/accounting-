@@ -2774,18 +2774,18 @@
         const res = await fetch(sheetUrl);
         const data = await res.json();
         if (data.status === 'ok') {
-          if (Array.isArray(data.purchases) && data.purchases.length > 0) {
+          if (Array.isArray(data.purchases) && data.purchases.length > 0 && purchases.length === 0) {
             purchases = data.purchases;
           }
-          if (Array.isArray(data.transactions) && data.transactions.length > 0) {
+          if (Array.isArray(data.transactions) && data.transactions.length > 0 && transactions.length === 0) {
             transactions = data.transactions;
             transactions.forEach(t => ensureCustomerSaved(t.customer, '', '', false));
             syncSequentialCountersFromTx();
           }
-          if (Array.isArray(data.payments) && data.payments.length > 0) {
+          if (Array.isArray(data.payments) && data.payments.length > 0 && payments.length === 0) {
             payments = data.payments;
           }
-          if (Array.isArray(data.customers) && data.customers.length > 0) {
+          if (Array.isArray(data.customers) && data.customers.length > 0 && customers.length === 0) {
             customers = data.customers;
           }
           saveLocal();
@@ -2974,8 +2974,15 @@
       }
     }
 
-    function toggleStatus(id, field) { const tx = transactions.find(t => t.id === id); if (tx) { tx[field] = !tx[field]; renderAll(); syncToSheet(); } }
-    function deleteTx(id) { if (!confirm('این فاکتور حذف شود؟')) return; transactions = transactions.filter(t => t.id !== id); renderAll(); syncToSheet(); }
+    function toggleStatus(id, field) {
+      const tx = transactions.find(t => t.id === id);
+      if (!tx) return;
+      tx[field] = !tx[field];
+      saveLocal();
+      renderAll();
+      syncToSheet();
+    }
+    function deleteTx(id) { if (!confirm('این فاکتور حذف شود؟')) return; transactions = transactions.filter(t => t.id !== id); saveLocal(); renderAll(); syncToSheet(); }
 
     function renderSalesLineChart() {
       const box = document.getElementById('salesLineChartBox');
@@ -3037,16 +3044,19 @@
       transactions.forEach(t => { if (t.is10Paid) paid10All += Number(t.ownerShare10 || 0); else unpaid10All += Number(t.ownerShare10 || 0); });
       const total10All = paid10All + unpaid10All;
       const pct10 = total10All > 0 ? Math.round((paid10All / total10All) * 100) : 0;
+      const ownerClean = (ownerName || '').trim().toLowerCase();
       const allParties = getAllKnownParties().map(p => p.name);
       let totalReceivables = 0;
       const partyRows = allParties.map(name => {
         const clean = name.trim().toLowerCase();
+        const isOwner = clean === ownerClean;
         const cTx = transactions.filter(t => (t.customer || '').trim().toLowerCase() === clean);
         const totalSell = cTx.reduce((s, t) => s + Number(t.sellTotal || 0), 0);
         const totalBuyFromParty = purchases.filter(p => (p.supplier || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.totalBuy || 0), 0);
         const totalIn = payments.filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.amount || 0), 0);
         const totalOut = payments.filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.amount || 0), 0);
-        const remain = (totalSell + totalOut) - (totalIn + totalBuyFromParty);
+        const extra10Due = isOwner ? unpaid10All : 0;
+        const remain = (totalSell + totalOut) - (totalIn + totalBuyFromParty + extra10Due);
         if (remain > 0) totalReceivables += remain;
         return { name, count: cTx.length, totalSell, totalBuyFromParty, totalIn, totalOut, remain };
       });
@@ -3079,7 +3089,6 @@
         ...payments.map(p => ({ date: toJalaliDisplay(p.date), dateNum: jalaliToSortableNum(p.date), badge: p.type === 'in' ? 'دریافت' : 'پرداخت', cls: p.type === 'in' ? 'badge-paid' : 'badge-unpaid', desc: `${p.type === 'in' ? 'دریافت از' : 'پرداخت به'} ${p.party}`, amount: `${p.type === 'in' ? '+' : '-'}${fmt(p.amount)}`, color: p.type === 'in' ? 'text-green' : 'text-red' }))
       ].sort((a, b) => b.dateNum - a.dateNum).slice(0, 5);
       document.getElementById('recentTxBody').innerHTML = mergedRecent.map(r => `<tr><td>${r.date}</td><td><span class="badge ${r.cls}">${r.badge}</span></td><td>${r.desc}</td><td class="${r.color}" dir="ltr" style="text-align:left;"><strong>${r.amount}</strong></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
-      const ownerClean = (ownerName || '').trim().toLowerCase();
       const ownerDirectPurchases = purchases.filter(p => (p.supplier || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.totalBuy || 0), 0);
       const allTxBuy = transactions.reduce((s, t) => s + Number(t.buyTotal || 0), 0);
       const ownerTotalBuy = Math.max(ownerDirectPurchases, allTxBuy);
