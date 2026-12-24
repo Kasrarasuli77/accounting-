@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -1637,7 +1638,7 @@
   </div>
 
   <script>
-    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbx3OenD8W-PoSmhTEH2bJtn5tWHgCMjO0b4vIJTZU7D6h3Y6kAetdhAkLl5iuF8VMW4Vg/exec';
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzO3EqhcxRwvTrO0V3Vfpvphk5ZsSqJxNujc3YjtEp5G63ErzRvOOAOt00sQqKF9tU5_g/exec';
     const OWNER_SHARE_RATE = 0.10;
     const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 
@@ -1925,7 +1926,7 @@
       ).join('');
     }
 
-    function toEnDigits(str) { return String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧۸۹'.indexOf(d)); }
+    function toEnDigits(str) { return String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
     function parseNum(val) { const c = toEnDigits(val).replace(/,/g, '').replace(/[^\d.]/g, ''); return parseFloat(c) || 0; }
     function formatWithCommas(val) { const s = toEnDigits(val).replace(/,/g, '').replace(/[^\d]/g, ''); return s ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''; }
     function formatInputThousands(el) { el.value = formatWithCommas(el.value); }
@@ -2766,7 +2767,7 @@
           if (data.nextInvNumber) { nextInvNumber = Number(data.nextInvNumber); localStorage.setItem('cable_next_inv_num', String(nextInvNumber)); }
           if (data.nextPurNumber) { nextPurNumber = Number(data.nextPurNumber); localStorage.setItem('cable_next_pur_num', String(nextPurNumber)); }
           if (data.nextDocNumber) { nextDocNumber = Number(data.nextDocNumber); localStorage.setItem('cable_next_doc_num', String(nextDocNumber)); }
-          saveLocal(); applyCurrentCountersToInputs(); renderAll(); renderInvoicePreview(); alert('بکاپ با موفقیت بازیابی شد!');
+          saveLocal(); applyCurrentCountersToInputs(); renderAll(); renderInvoicePreview(); syncToSheet(); alert('بکاپ با موفقیت بازیابی شد!');
         } catch (err) { alert('فایل بکاپ نامعتبر است.'); }
       };
       reader.readAsText(file);
@@ -2776,31 +2777,62 @@
       purchases = []; transactions = []; payments = []; customers = []; invItems = []; selectedPurchaseIds.clear();
       nextInvNumber = 1; nextPurNumber = 101; nextDocNumber = 1;
       localStorage.setItem('cable_next_inv_num', '1'); localStorage.setItem('cable_next_pur_num', '101'); localStorage.setItem('cable_next_doc_num', '1');
-      saveLocal(); applyCurrentCountersToInputs(); renderInvItemsEditor(); renderInvoicePreview(); renderAll(); closeSettings();
+      saveLocal(); applyCurrentCountersToInputs(); renderInvItemsEditor(); renderInvoicePreview(); renderAll(); syncToSheet(); closeSettings();
       alert('کل اطلاعات خام شد.');
     }
 
     function updateStatus(msg, online) { const el = document.getElementById('syncStatus'); el.textContent = msg; el.className = 'sync-pill' + (online ? '' : ' offline'); }
     async function loadFromSheet() {
+      if (!sheetUrl) return;
       try {
         updateStatus('● در حال دریافت...', true);
-        const res = await fetch(sheetUrl); const data = await res.json();
+        const res = await fetch(sheetUrl);
+        const data = await res.json();
         if (data.status === 'ok') {
-          if (Array.isArray(data.purchases)) purchases = data.purchases;
-          if (Array.isArray(data.transactions)) { transactions = data.transactions; transactions.forEach(t => ensureCustomerSaved(t.customer)); syncSequentialCountersFromTx(); }
-          if (Array.isArray(data.payments)) payments = data.payments;
-          saveLocal(); updateStatus('● متصل به گوگل شیت', true);
+          if (Array.isArray(data.purchases) && data.purchases.length > 0) {
+            purchases = data.purchases;
+          }
+          if (Array.isArray(data.transactions) && data.transactions.length > 0) {
+            transactions = data.transactions;
+            transactions.forEach(t => ensureCustomerSaved(t.customer, '', '', false));
+            syncSequentialCountersFromTx();
+          }
+          if (Array.isArray(data.payments) && data.payments.length > 0) {
+            payments = data.payments;
+          }
+          if (Array.isArray(data.customers) && data.customers.length > 0) {
+            customers = data.customers;
+          }
+          saveLocal();
+          updateStatus('● متصل به گوگل شیت', true);
         }
-      } catch (e) { updateStatus('● حافظه محلی فعال', false); }
-      renderAll(); renderInvoicePreview();
+      } catch (e) {
+        updateStatus('● حافظه محلی فعال', false);
+      }
+      renderAll();
+      renderInvoicePreview();
     }
     async function syncToSheet() {
-      saveLocal(); if (!sheetUrl) return;
+      saveLocal();
+      if (!sheetUrl) return;
       try {
-        updateStatus('● در حال بکاپ...', true);
-        await fetch(sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'syncAll', reels: [], purchases, transactions, payments }) });
-        updateStatus('● ذخیره و بکاپ شد', true);
-      } catch (e) { updateStatus('● حافظه محلی فعال', false); }
+        updateStatus('● در حال ذخیره...', true);
+        await fetch(sheetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            purchases: purchases,
+            transactions: transactions,
+            payments: payments,
+            customers: customers
+          })
+        });
+        updateStatus('● ذخیره و بکاپ شد ✓', true);
+      } catch (e) {
+        updateStatus('● حافظه محلی فعال', false);
+      }
     }
     function saveLocal() {
       localStorage.setItem('cable_purchases_v1', JSON.stringify(purchases));
@@ -2809,21 +2841,49 @@
       localStorage.setItem('cable_customers_v1', JSON.stringify(customers));
     }
 
-    function ensureCustomerSaved(name, phone = '', note = '') {
-      const clean = (name || '').trim(); if (!clean) return;
+    function ensureCustomerSaved(name, phone = '', note = '', autoSync = false) {
+      const clean = (name || '').trim();
+      if (!clean) return;
       const existing = customers.find(c => c.name.trim().toLowerCase() === clean.toLowerCase());
-      if (!existing) { customers.push({ name: clean, phone, note }); saveLocal(); }
-      else { if (phone && !existing.phone) existing.phone = phone; if (note && !existing.note) existing.note = note; saveLocal(); }
+      if (!existing) {
+        customers.push({ name: clean, phone, note });
+        saveLocal();
+        if (autoSync) syncToSheet();
+      } else {
+        let changed = false;
+        if (phone && !existing.phone) { existing.phone = phone; changed = true; }
+        if (note && !existing.note) { existing.note = note; changed = true; }
+        if (changed) {
+          saveLocal();
+          if (autoSync) syncToSheet();
+        }
+      }
     }
     function addCustomerManual(e) {
       e.preventDefault();
-      const name = document.getElementById('custName').value.trim(), phone = document.getElementById('custPhone').value.trim(), note = document.getElementById('custNote').value.trim();
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const note = document.getElementById('custNote').value.trim();
       if (!name) return;
       const existing = customers.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
-      if (existing) { existing.phone = phone; existing.note = note; } else { customers.push({ name, phone, note }); }
-      e.target.reset(); saveLocal(); renderAll();
+      if (existing) {
+        existing.phone = phone;
+        existing.note = note;
+      } else {
+        customers.push({ name, phone, note });
+      }
+      e.target.reset();
+      saveLocal();
+      renderAll();
+      syncToSheet();
     }
-    function deleteCustomer(name) { customers = customers.filter(c => c.name !== name); saveLocal(); renderAll(); }
+    function deleteCustomer(name) {
+      if (!confirm(`مشتری «${name}» حذف شود؟`)) return;
+      customers = customers.filter(c => c.name !== name);
+      saveLocal();
+      renderAll();
+      syncToSheet();
+    }
     function onInvCustomerChange() {
       const name = document.getElementById('invCustomer').value.trim(), found = customers.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
       if (found) { if (found.phone) document.getElementById('invCustPhone').value = found.phone; if (found.note) document.getElementById('invCustAddr').value = found.note; }
@@ -3081,3 +3141,4 @@
   </script>
 </body>
 </html>
+```
