@@ -2979,18 +2979,18 @@
         const res = await fetch(sheetUrl);
         const data = await res.json();
         if (data.status === 'ok') {
-          if (Array.isArray(data.purchases) && data.purchases.length > 0 && purchases.length === 0) {
+          if (Array.isArray(data.purchases)) {
             purchases = data.purchases;
           }
-          if (Array.isArray(data.transactions) && data.transactions.length > 0 && transactions.length === 0) {
+          if (Array.isArray(data.transactions)) {
             transactions = data.transactions;
             transactions.forEach(t => ensureCustomerSaved(t.customer, '', '', false));
             syncSequentialCountersFromTx();
           }
-          if (Array.isArray(data.payments) && data.payments.length > 0 && payments.length === 0) {
+          if (Array.isArray(data.payments)) {
             payments = data.payments;
           }
-          if (Array.isArray(data.customers) && data.customers.length > 0 && customers.length === 0) {
+          if (Array.isArray(data.customers)) {
             customers = data.customers;
           }
           saveLocal();
