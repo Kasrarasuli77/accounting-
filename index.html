@@ -1075,15 +1075,18 @@
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
                 <strong style="font-size:1rem; color:var(--navy-deep);">🤝 حساب صاحب مغازه / صاحب کار: <span id="repOwnerName">علی</span></strong>
-                <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">خریدها، ۱۰٪ سهم و دریافتی‌های شما از او به بدهی اضافه می‌شود و پرداختی‌های شما از آن کم می‌گردد.</div>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">بدهی فقط بر اساس خریدها و دریافتی‌ها/پرداختی‌های بخش خزانه محاسبه می‌شود (سهم ۱۰٪ روی بدهی کل جمع نمی‌شود).</div>
               </div>
               <button type="button" class="btn btn-sm" onclick="quickPayToParty(ownerName, 'out', 'تسویه خرید / کالا')">↑ ثبت پرداخت به <span id="repOwnerBtnName">علی</span></button>
             </div>
             <div class="owner-stats">
               <div class="owner-stat-box"><span>جمع کل خرید از صاحب کار</span><strong id="ownerTotalBuy" class="text-blue">0 ریال</strong></div>
-              <div class="owner-stat-box"><span>۱۰٪ های پرداخت‌نشده</span><strong id="ownerUnpaid10" class="text-red">0 ریال</strong></div>
               <div class="owner-stat-box"><span>جمع پرداختی‌های شما</span><strong id="ownerTotalPaid" class="text-green">0 ریال</strong></div>
               <div class="owner-stat-box" style="border-color:var(--accent);"><span>مانده بدهی فعلی به او</span><strong id="ownerBalanceDue" class="text-navy">0 ریال</strong></div>
+            </div>
+            <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #bfdbfe; display:flex; flex-wrap:wrap; gap:16px; font-size:0.8rem; color:var(--navy-soft);">
+              <div>📊 کل سهم ۱۰٪ (اطلاع‌رسانی): <strong id="ownerInfoTotal10" class="text-navy">0 ریال</strong></div>
+              <div>✅ سهم ۱۰٪ تسویه‌شده: <strong id="ownerUnpaid10" class="text-green">0 ریال</strong></div>
             </div>
           </div>
 
@@ -1206,10 +1209,7 @@
                 + افزودن ردیف فروش جدید
               </button>
 
-              <label class="check-row">
-                <input type="checkbox" id="txIs10Paid" />
-                <span>۱۰٪ صاحب مغازه برای این فاکتور پرداخت شده است</span>
-              </label>
+
 
               <div>
                 <label>توضیحات فاکتور (اختیاری)</label>
@@ -1446,7 +1446,7 @@
                   <tr>
                     <th>شماره</th><th>فاکتور خرید متصل</th><th>تاریخ</th><th>مشتری</th><th>اقلام / سایز</th><th>جمع مقدار</th>
                     <th>خرید کل (ریال)</th><th>فروش کل (ریال)</th><th>۱۰٪ مغازه</th>
-                    <th>سود خالص</th><th>وضعیت خرید</th><th>وضعیت ۱۰٪</th><th>عملیات</th>
+                    <th>سود خالص</th><th>وضعیت خرید</th><th>عملیات</th>
                   </tr>
                 </thead>
                 <tbody id="txTableBody"></tbody>
@@ -2768,7 +2768,7 @@
       const note = document.getElementById('txNote').value.trim();
       const jDate = normalizeJalaliInput(document.getElementById('txDate').value.trim(), true);
       const usedCode = document.getElementById('txLinkCode').value.trim() || String(nextInvNumber);
-      const is10Paid = document.getElementById('txIs10Paid').checked;
+      const is10Paid = false;
       const linkedPurNums = [], linkedPurIds = []; let buyTotal = 0;
       purchases.forEach(p => { if (selectedPurchaseIds.has(p.id)) { linkedPurIds.push(p.id); linkedPurNums.push('#' + p.number); buyTotal += Number(p.totalBuy) || 0; } });
       let totalMeters = 0, sellTotal = 0;
@@ -2788,7 +2788,6 @@
       selectedPurchaseIds.clear(); txDraftItems = [{ size: '', meters: '', unit: 'متر', sellPrice: '' }];
       document.getElementById('txCustomer').value = '';
       document.getElementById('txNote').value = '';
-      document.getElementById('txIs10Paid').checked = false;
       document.getElementById('txDate').value = getTodayJalaliStr();
       incrementSequentialCounters(usedCode); renderTxDraftItems(); renderPurchasePicker(); updatePreview(); saveLocal(); renderAll(); syncToSheet();
       alert(`فاکتور فروش شماره ${usedCode} ثبت شد.`);
@@ -3264,8 +3263,7 @@
         const totalBuyFromParty = purchases.filter(p => (p.supplier || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.totalBuy || 0), 0);
         const totalIn = payments.filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.amount || 0), 0);
         const totalOut = payments.filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.amount || 0), 0);
-        const extra10Due = isOwner ? unpaid10All : 0;
-        const remain = (totalSell + totalOut) - (totalIn + totalBuyFromParty + extra10Due);
+        const remain = (totalSell + totalOut) - (totalIn + totalBuyFromParty);
         if (remain > 0) totalReceivables += remain;
         return { name, count: cTx.length, totalSell, totalBuyFromParty, totalIn, totalOut, remain };
       });
@@ -3303,7 +3301,7 @@
       const ownerTotalBuy = Math.max(ownerDirectPurchases, allTxBuy);
       const ownerPaid = payments.filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.amount || 0), 0);
       const ownerReceived = payments.filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === ownerClean).reduce((s, p) => s + Number(p.amount || 0), 0);
-      const ownerBalanceDue = (ownerTotalBuy + unpaid10All + ownerReceived) - ownerPaid;
+      const ownerBalanceDue = (ownerTotalBuy + ownerReceived) - ownerPaid;
       document.getElementById('repMonthlyProfit').textContent = fmt(monthlyProfit) + ' ریال';
       document.getElementById('repMonthlySub').textContent = `${fmt(filteredTx.length)} فاکتور در این بازه`;
       document.getElementById('repTotalRevenue').textContent = fmt(totalRevenueAll) + ' ریال';
@@ -3312,7 +3310,9 @@
       document.getElementById('repPaid10Sub').textContent = 'پرداخت‌شده: ' + fmt(paid10All) + ' ریال';
       document.getElementById('repOwnerName').textContent = ownerName; document.getElementById('repOwnerBtnName').textContent = ownerName;
       document.getElementById('ownerTotalBuy').textContent = fmt(ownerTotalBuy) + ' ریال';
-      document.getElementById('ownerUnpaid10').textContent = fmt(unpaid10All) + ' ریال';
+      const infoTotal10El = document.getElementById('ownerInfoTotal10');
+      if (infoTotal10El) infoTotal10El.textContent = fmt(total10All) + ' ریال';
+      document.getElementById('ownerUnpaid10').textContent = fmt(paid10All) + ' ریال';
       document.getElementById('ownerTotalPaid').textContent = fmt(ownerPaid) + ' ریال';
       const ownerBalEl = document.getElementById('ownerBalanceDue');
       if (ownerBalanceDue > 0) { ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال (بدهکار)'; ownerBalEl.className = 'text-red'; }
@@ -3330,8 +3330,8 @@
       }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">هنوز مشتری ذخیره نشده است.</td></tr>';
       document.getElementById('txTableBody').innerHTML = transactions.filter(t => !globalQuery || (t.customer || '').toLowerCase().includes(globalQuery) || String(t.linkCode).toLowerCase().includes(globalQuery) || (t.size || '').toLowerCase().includes(globalQuery)).map(t => {
         const linkedStr = (Array.isArray(t.linkedPurchaseNumbers) && t.linkedPurchaseNumbers.length > 0) ? t.linkedPurchaseNumbers.join(' ، ') : 'بدون لینک';
-        return `<tr><td><span class="badge badge-code">${t.linkCode}</span></td><td><span style="color:var(--navy-soft); font-size:0.78rem;">${linkedStr}</span></td><td><strong>${toJalaliDisplay(t.date)}</strong></td><td><strong>${t.customer}</strong></td><td>${t.size}</td><td>${fmt(t.meters)}</td><td>${fmt(t.buyTotal)}</td><td>${fmt(t.sellTotal)}</td><td class="text-red">${fmt(t.ownerShare10)}</td><td class="text-green"><strong>${fmt(t.netProfit)}</strong></td><td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td><td><span class="badge ${t.is10Paid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','is10Paid')">${t.is10Paid ? 'زده شد ✓' : 'زده نشده'}</span></td><td style="display:flex; gap:5px;"><button class="btn btn-sm btn-blue" onclick="openEditTxModal('${t.id}')">ویرایش / لینک خرید</button><button class="btn btn-sm btn-outline" onclick="openTxInInvoice('${t.id}')">🖨️ چاپ</button><button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button></td></tr>`;
-      }).join('') || '<tr><td colspan="13" style="text-align:center; color:var(--muted);">هنوز فاکتوری ثبت نشده است.</td></tr>';
+        return `<tr><td><span class="badge badge-code">${t.linkCode}</span></td><td><span style="color:var(--navy-soft); font-size:0.78rem;">${linkedStr}</span></td><td><strong>${toJalaliDisplay(t.date)}</strong></td><td><strong>${t.customer}</strong></td><td>${t.size}</td><td>${fmt(t.meters)}</td><td>${fmt(t.buyTotal)}</td><td>${fmt(t.sellTotal)}</td><td class="text-red">${fmt(t.ownerShare10)}</td><td class="text-green"><strong>${fmt(t.netProfit)}</strong></td><td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td><td style="display:flex; gap:5px;"><button class="btn btn-sm btn-blue" onclick="openEditTxModal('${t.id}')">ویرایش / لینک خرید</button><button class="btn btn-sm btn-outline" onclick="openTxInInvoice('${t.id}')">🖨️ چاپ</button><button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button></td></tr>`;
+      }).join('') || '<tr><td colspan="12" style="text-align:center; color:var(--muted);">هنوز فاکتوری ثبت نشده است.</td></tr>';
       renderAllInvoicesTable();
       renderPurchasePicker(); renderPayments();
     }
