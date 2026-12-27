@@ -1168,8 +1168,15 @@
                 <input type="text" id="purNote" placeholder="مثلاً: تحویل لاله‌زار..." />
               </div>
 
+              <div style="margin-bottom:12px;">
+                <label>درصد تخفیف کل فاکتور خرید (%)</label>
+                <input type="number" step="0.1" min="0" max="100" id="purDiscountPct" placeholder="0" oninput="updatePurPreview()" />
+              </div>
+
               <div class="live-summary">
-                <div class="live-sum-item"><span>جمع کل این فاکتور خرید</span><strong id="purPrevTotal" class="text-blue">0 ریال</strong></div>
+                <div class="live-sum-item"><span>جمع قبل تخفیف</span><strong id="purPrevRaw">0 ریال</strong></div>
+                <div class="live-sum-item"><span>مبلغ تخفیف</span><strong id="purPrevDisc" class="text-red">0 ریال</strong></div>
+                <div class="live-sum-item"><span>جمع کل پس از تخفیف</span><strong id="purPrevTotal" class="text-blue">0 ریال</strong></div>
               </div>
 
               <button type="submit" class="btn btn-success">✓ ذخیره فاکتور خرید</button>
@@ -1235,7 +1242,16 @@
 
 
 
-              <div style="margin-bottom:12px;"><label>تخفیف کل فاکتور (ریال)</label><input type="text" inputmode="numeric" class="num-input" id="txDiscount" placeholder="0" oninput="formatInputThousands(this); updatePreview()" /></div>
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div>
+                  <label>درصد تخفیف کل (%)</label>
+                  <input type="number" step="0.1" min="0" max="100" id="txDiscountPct" placeholder="0" oninput="onTxDiscPctChange()" />
+                </div>
+                <div>
+                  <label>تخفیف کل فاکتور (ریال - خودکار از درصد یا دستی)</label>
+                  <input type="text" inputmode="numeric" class="num-input" id="txDiscount" placeholder="0" oninput="formatInputThousands(this); document.getElementById('txDiscountPct').value=''; updatePreview()" />
+                </div>
+              </div>
               <div>
                 <label>توضیحات فاکتور (اختیاری)</label>
                 <textarea id="txNote" rows="2" placeholder="مثلاً: برش از قرقره..."></textarea>
@@ -1622,7 +1638,16 @@
           <button type="button" class="btn btn-sm btn-blue" onclick="addEditTxItemRow()">+ افزودن آیتم جدید</button>
         </div>
         <div id="editTxItemsContainer"></div>
-        <label style="margin-top:8px;">تخفیف کل فاکتور (ریال)</label><input type="text" inputmode="numeric" class="num-input" id="editTxDiscount" oninput="formatInputThousands(this); updateEditTxPreview()" />
+        <div class="form-grid" style="margin-top:8px;">
+          <div>
+            <label>درصد تخفیف کل (%)</label>
+            <input type="number" step="0.1" min="0" max="100" id="editTxDiscountPct" placeholder="0" oninput="onEditTxDiscPctChange()" />
+          </div>
+          <div>
+            <label>تخفیف کل فاکتور (ریال)</label>
+            <input type="text" inputmode="numeric" class="num-input" id="editTxDiscount" oninput="formatInputThousands(this); document.getElementById('editTxDiscountPct').value=''; updateEditTxPreview()" />
+          </div>
+        </div>
       </div>
 
       <div class="pur-picker-box">
@@ -2544,7 +2569,13 @@
         </div>`).join('');
     }
     function updatePurPreview() {
-      let total = 0; purDraftItems.forEach(it => { total += (parseFloat(it.meters) || 0) * parseNum(it.buyPrice); });
+      let raw = 0;
+      purDraftItems.forEach(it => { raw += (parseFloat(it.meters) || 0) * parseNum(it.buyPrice); });
+      const pct = Math.max(0, Math.min(100, parseFloat(document.getElementById('purDiscountPct')?.value) || 0));
+      const disc = Math.round(raw * pct / 100);
+      const total = Math.max(0, raw - disc);
+      if (document.getElementById('purPrevRaw')) document.getElementById('purPrevRaw').textContent = fmt(raw) + ' ریال';
+      if (document.getElementById('purPrevDisc')) document.getElementById('purPrevDisc').textContent = fmt(disc) + ' ریال';
       document.getElementById('purPrevTotal').textContent = fmt(total) + ' ریال';
     }
     function addPurchaseInvoice(e) {
@@ -2556,20 +2587,24 @@
       if (!supplier) return alert('نام فروشنده / تأمین‌کننده را وارد کنید.');
       if (!purDraftItems.length || purDraftItems.some(it => !String(it.size || '').trim() || (parseFloat(it.meters) || 0) <= 0 || parseNum(it.buyPrice) <= 0)) return alert('برای تمام ردیف‌های خرید، نام کالا، مقدار بیشتر از صفر و فی خرید معتبر وارد کنید.');
       ensureCustomerSaved(supplier);
-      let totalMeters = 0, totalBuy = 0;
+      let totalMeters = 0, rawBuy = 0;
       const items = purDraftItems.map(it => {
         const m = parseFloat(it.meters) || 0, bp = parseNum(it.buyPrice);
-        totalMeters += m; totalBuy += m * bp;
+        totalMeters += m; rawBuy += m * bp;
         return { size: it.size.trim(), meters: m, unit: (it.unit || 'متر').trim(), buyPrice: bp };
       });
+      const discountPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('purDiscountPct').value) || 0));
+      const discountAmt = Math.round(rawBuy * discountPct / 100);
+      const totalBuy = Math.max(0, rawBuy - discountAmt);
       const summarySize = items.length === 1 ? items[0].size : `${items[0].size} (+${fmt(items.length - 1)} آیتم)`;
-      purchases.unshift({ id: 'PUR-' + Date.now(), number, date, supplier, note, items, size: summarySize, meters: totalMeters, totalBuy, isPaid: false });
+      purchases.unshift({ id: 'PUR-' + Date.now(), number, date, supplier, note, items, size: summarySize, meters: totalMeters, rawBuy, discountPct, discountAmt, totalBuy, isPaid: false });
       const m = toEnDigits(number).match(/(\d+)/);
       nextPurNumber = m ? (parseInt(m[1], 10) + 1) : (nextPurNumber + 1);
       localStorage.setItem('cable_next_pur_num', String(nextPurNumber));
       purDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '' }];
       document.getElementById('purSupplier').value = '';
       document.getElementById('purNote').value = '';
+      document.getElementById('purDiscountPct').value = '';
       document.getElementById('purDate').value = getTodayJalaliStr();
       document.getElementById('purNumber').value = String(nextPurNumber);
       renderPurDraftItems(); updatePurPreview(); saveLocal(); renderAll(); syncToSheet();
@@ -2650,6 +2685,7 @@
       });
       const disc = txDiscountOf(tx);
       document.getElementById('editTxDiscount').value = disc ? formatWithCommas(disc) : '';
+      if (document.getElementById('editTxDiscountPct')) document.getElementById('editTxDiscountPct').value = '';
       renderEditTxItems(); renderEditPurchasePicker(); updateEditTxPreview();
       document.getElementById('editTxModal').classList.remove('hidden');
     }
@@ -2672,7 +2708,15 @@
       const linked = purchases.reduce((s, p) => s + (editSelectedPurchaseIds.has(p.id) ? Number(p.totalBuy) || 0 : 0), 0);
       return calcSale(items, linked, parseNum(document.getElementById('editTxDiscount').value));
     }
-    function updateEditTxPreview() { showCalc('editPrev', editCalc(editTxDraftItems)); }
+    function updateEditTxPreview() {
+      const pctEl = document.getElementById('editTxDiscountPct');
+      if (pctEl && pctEl.value !== '') {
+        const pct = Math.max(0, Math.min(100, parseFloat(pctEl.value) || 0));
+        const disc = Math.round(getItemsRawSell(editTxDraftItems) * pct / 100);
+        document.getElementById('editTxDiscount').value = disc ? formatWithCommas(disc) : '';
+      }
+      showCalc('editPrev', editCalc(editTxDraftItems));
+    }
     function saveEditTx() {
       const tx = transactions.find(t => t.id === editingTxId); if (!tx) return;
       const items = editTxDraftItems.filter(it => (it.size || '').trim() !== '' || (parseFloat(it.meters) || 0) > 0)
@@ -2904,7 +2948,28 @@
           </div>
         </div>`).join('');
     }
+    function getItemsRawSell(items) {
+      return items.reduce((s, it) => s + (parseFloat(it.meters) || 0) * parseNum(it.sellPrice), 0);
+    }
+    function onTxDiscPctChange() {
+      const pct = Math.max(0, Math.min(100, parseFloat(document.getElementById('txDiscountPct').value) || 0));
+      const disc = Math.round(getItemsRawSell(txDraftItems) * pct / 100);
+      document.getElementById('txDiscount').value = disc ? formatWithCommas(disc) : '';
+      updatePreview();
+    }
+    function onEditTxDiscPctChange() {
+      const pct = Math.max(0, Math.min(100, parseFloat(document.getElementById('editTxDiscountPct').value) || 0));
+      const disc = Math.round(getItemsRawSell(editTxDraftItems) * pct / 100);
+      document.getElementById('editTxDiscount').value = disc ? formatWithCommas(disc) : '';
+      updateEditTxPreview();
+    }
     function updatePreview() {
+      const pctEl = document.getElementById('txDiscountPct');
+      if (pctEl && pctEl.value !== '') {
+        const pct = Math.max(0, Math.min(100, parseFloat(pctEl.value) || 0));
+        const disc = Math.round(getItemsRawSell(txDraftItems) * pct / 100);
+        document.getElementById('txDiscount').value = disc ? formatWithCommas(disc) : '';
+      }
       showCalc('prev', calcSale(txDraftItems, getSelectedPurchasesBuyTotal(), parseNum(document.getElementById('txDiscount').value)));
     }
     function addTransaction(e) {
@@ -2936,6 +3001,7 @@
       });
       selectedPurchaseIds.clear(); txDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' }];
       document.getElementById('txDiscount').value = '';
+      if (document.getElementById('txDiscountPct')) document.getElementById('txDiscountPct').value = '';
       document.getElementById('txCustomer').value = '';
       document.getElementById('txNote').value = '';
       document.getElementById('txDate').value = getTodayJalaliStr();
