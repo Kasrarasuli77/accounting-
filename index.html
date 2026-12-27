@@ -2310,11 +2310,15 @@
       if ((t.items || []).some(i => Number(i.buyPrice) > 0)) return false;
       return (t.linkedPurchaseIds || []).some(id => transactions.some(o => o.id !== t.id && (o.linkedPurchaseIds || []).includes(id)));
     }
+    function getItemDiscPct(it) {
+      return Math.max(0, Math.min(100, parseFloat(it?.discPct) || 0));
+    }
     function calcSale(items, linkedSum, discount) {
       let rows = 0, rowBuy = 0, priced = 0;
       items.forEach(it => {
-        const m = parseFloat(it.meters) || 0, bp = parseNum(it.buyPrice);
-        rows += m * parseNum(it.sellPrice); rowBuy += m * bp; if (bp > 0) priced++;
+        const m = parseFloat(it.meters) || 0, bp = parseNum(it.buyPrice), sp = parseNum(it.sellPrice), dp = getItemDiscPct(it);
+        const lineSell = m * sp * (1 - dp / 100);
+        rows += lineSell; rowBuy += m * bp; if (bp > 0) priced++;
       });
       const sell = Math.max(0, Math.round(rows) - Math.round(discount || 0));
       const buy = Math.round(priced ? rowBuy : linkedSum);
@@ -2550,7 +2554,7 @@
       saveLocal(); renderAll(); syncToSheet(); closeEditPayModal();
     }
 
-    function addPurItemRow() { purDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '' }); renderPurDraftItems(); updatePurPreview(); }
+    function addPurItemRow() { purDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '', discPct: '' }); renderPurDraftItems(); updatePurPreview(); }
     function removePurItemRow(idx) { if (purDraftItems.length <= 1) return; purDraftItems.splice(idx, 1); renderPurDraftItems(); updatePurPreview(); }
     function updatePurDraft(idx, field, val) { purDraftItems[idx][field] = field === 'buyPrice' ? formatWithCommas(val) : val; updatePurPreview(); }
     function renderPurDraftItems() {
@@ -2565,17 +2569,24 @@
             <div><label>متراژ / تعداد</label><input type="number" step="0.1" value="${it.meters}" placeholder="مقدار" required oninput="updatePurDraft(${i},'meters',this.value)" /></div>
             <div><label>واحد</label><input type="text" value="${it.unit}" placeholder="متر / عدد" oninput="updatePurDraft(${i},'unit',this.value)" /></div>
             <div><label>فی خرید (ریال)</label><input type="text" inputmode="numeric" class="num-input" value="${it.buyPrice}" placeholder="0" required oninput="formatInputThousands(this); updatePurDraft(${i},'buyPrice',this.value)" /></div>
+            <div><label>درصد تخفیف (%)</label><input type="number" step="0.1" min="0" max="100" value="${it.discPct || ''}" placeholder="0" oninput="updatePurDraft(${i},'discPct',this.value)" /></div>
           </div>
         </div>`).join('');
     }
     function updatePurPreview() {
-      let raw = 0;
-      purDraftItems.forEach(it => { raw += (parseFloat(it.meters) || 0) * parseNum(it.buyPrice); });
+      let raw = 0, itemDisc = 0;
+      purDraftItems.forEach(it => {
+        const line = (parseFloat(it.meters) || 0) * parseNum(it.buyPrice);
+        raw += line;
+        itemDisc += line * getItemDiscPct(it) / 100;
+      });
+      const afterItem = Math.max(0, raw - itemDisc);
       const pct = Math.max(0, Math.min(100, parseFloat(document.getElementById('purDiscountPct')?.value) || 0));
-      const disc = Math.round(raw * pct / 100);
-      const total = Math.max(0, raw - disc);
-      if (document.getElementById('purPrevRaw')) document.getElementById('purPrevRaw').textContent = fmt(raw) + ' ریال';
-      if (document.getElementById('purPrevDisc')) document.getElementById('purPrevDisc').textContent = fmt(disc) + ' ریال';
+      const invDisc = Math.round(afterItem * pct / 100);
+      const totalDisc = Math.round(itemDisc) + invDisc;
+      const total = Math.max(0, Math.round(raw) - totalDisc);
+      if (document.getElementById('purPrevRaw')) document.getElementById('purPrevRaw').textContent = fmt(Math.round(raw)) + ' ریال';
+      if (document.getElementById('purPrevDisc')) document.getElementById('purPrevDisc').textContent = fmt(totalDisc) + ' ریال';
       document.getElementById('purPrevTotal').textContent = fmt(total) + ' ریال';
     }
     function addPurchaseInvoice(e) {
@@ -2587,21 +2598,24 @@
       if (!supplier) return alert('نام فروشنده / تأمین‌کننده را وارد کنید.');
       if (!purDraftItems.length || purDraftItems.some(it => !String(it.size || '').trim() || (parseFloat(it.meters) || 0) <= 0 || parseNum(it.buyPrice) <= 0)) return alert('برای تمام ردیف‌های خرید، نام کالا، مقدار بیشتر از صفر و فی خرید معتبر وارد کنید.');
       ensureCustomerSaved(supplier);
-      let totalMeters = 0, rawBuy = 0;
+      let totalMeters = 0, rawBuy = 0, itemDiscSum = 0;
       const items = purDraftItems.map(it => {
-        const m = parseFloat(it.meters) || 0, bp = parseNum(it.buyPrice);
-        totalMeters += m; rawBuy += m * bp;
-        return { size: it.size.trim(), meters: m, unit: (it.unit || 'متر').trim(), buyPrice: bp };
+        const m = parseFloat(it.meters) || 0, bp = parseNum(it.buyPrice), dp = getItemDiscPct(it);
+        const line = m * bp;
+        totalMeters += m; rawBuy += line; itemDiscSum += line * dp / 100;
+        return { size: it.size.trim(), meters: m, unit: (it.unit || 'متر').trim(), buyPrice: bp, discPct: dp };
       });
+      const afterItem = Math.max(0, rawBuy - itemDiscSum);
       const discountPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('purDiscountPct').value) || 0));
-      const discountAmt = Math.round(rawBuy * discountPct / 100);
-      const totalBuy = Math.max(0, rawBuy - discountAmt);
+      const invDiscountAmt = Math.round(afterItem * discountPct / 100);
+      const discountAmt = Math.round(itemDiscSum) + invDiscountAmt;
+      const totalBuy = Math.max(0, Math.round(rawBuy) - discountAmt);
       const summarySize = items.length === 1 ? items[0].size : `${items[0].size} (+${fmt(items.length - 1)} آیتم)`;
-      purchases.unshift({ id: 'PUR-' + Date.now(), number, date, supplier, note, items, size: summarySize, meters: totalMeters, rawBuy, discountPct, discountAmt, totalBuy, isPaid: false });
+      purchases.unshift({ id: 'PUR-' + Date.now(), number, date, supplier, note, items, size: summarySize, meters: totalMeters, rawBuy: Math.round(rawBuy), discountPct, discountAmt, totalBuy, isPaid: false });
       const m = toEnDigits(number).match(/(\d+)/);
       nextPurNumber = m ? (parseInt(m[1], 10) + 1) : (nextPurNumber + 1);
       localStorage.setItem('cable_next_pur_num', String(nextPurNumber));
-      purDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '' }];
+      purDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '', discPct: '' }];
       document.getElementById('purSupplier').value = '';
       document.getElementById('purNote').value = '';
       document.getElementById('purDiscountPct').value = '';
@@ -2651,15 +2665,16 @@
             <div><label>واحد</label><input type="text" value="${it.unit}" oninput="updateEditTxItem(${i},'unit',this.value)" /></div>
             <div><label>فی خرید (ریال)</label><input type="text" inputmode="numeric" class="num-input" value="${it.buyPrice || ''}" oninput="formatInputThousands(this); updateEditTxItem(${i},'buyPrice',this.value)" /></div>
             <div><label>فی فروش (ریال)</label><input type="text" inputmode="numeric" class="num-input" value="${it.sellPrice}" oninput="formatInputThousands(this); updateEditTxItem(${i},'sellPrice',this.value)" /></div>
+            <div><label>درصد تخفیف (%)</label><input type="number" step="0.1" min="0" max="100" value="${it.discPct || ''}" placeholder="0" oninput="updateEditTxItem(${i},'discPct',this.value)" /></div>
           </div>
         </div>`).join('');
     }
-    function addEditTxItemRow() { editTxDraftItems.push({ size: '', meters: '', unit: 'متر', sellPrice: '' }); renderEditTxItems(); updateEditTxPreview(); }
+    function addEditTxItemRow() { editTxDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '', discPct: '' }); renderEditTxItems(); updateEditTxPreview(); }
     function removeEditTxItemRow(idx) { if (editTxDraftItems.length <= 1) return; editTxDraftItems.splice(idx, 1); renderEditTxItems(); updateEditTxPreview(); }
     function updateEditTxItem(idx, field, val) { editTxDraftItems[idx][field] = field === 'sellPrice' || field === 'buyPrice' ? formatWithCommas(val) : val; updateEditTxPreview(); }
     function txDiscountOf(t) {
       if (!(t.items || []).some(i => Number(i.sellPrice) > 0)) return 0;
-      return Math.max(0, Math.round(t.items.reduce((s, i) => s + (Number(i.meters) || 0) * (Number(i.sellPrice) || 0), 0) - Number(t.sellTotal || 0)));
+      return Math.max(0, Math.round(t.items.reduce((s, i) => s + (Number(i.meters) || 0) * (Number(i.sellPrice) || 0) * (1 - getItemDiscPct(i) / 100), 0) - Number(t.sellTotal || 0)));
     }
     function openEditTxModal(id) {
       const tx = transactions.find(t => t.id === id); if (!tx) return;
@@ -2671,7 +2686,7 @@
       document.getElementById('editTxNote').value = tx.note || '';
       document.getElementById('editPurPickerSearch').value = '';
       if (Array.isArray(tx.items) && tx.items.length > 0) {
-        editTxDraftItems = tx.items.map(it => ({ size: it.size || '', meters: it.meters !== undefined ? String(it.meters) : '', unit: it.unit || 'متر', buyPrice: it.buyPrice ? formatWithCommas(Math.round(Number(it.buyPrice))) : '', sellPrice: it.sellPrice ? formatWithCommas(Math.round(Number(it.sellPrice))) : '' }));
+        editTxDraftItems = tx.items.map(it => ({ size: it.size || '', meters: it.meters !== undefined ? String(it.meters) : '', unit: it.unit || 'متر', buyPrice: it.buyPrice ? formatWithCommas(Math.round(Number(it.buyPrice))) : '', sellPrice: it.sellPrice ? formatWithCommas(Math.round(Number(it.sellPrice))) : '', discPct: it.discPct ? String(it.discPct) : '' }));
       } else {
         const m = Number(tx.meters) || 1;
         const unitSell = m > 0 ? Math.round((Number(tx.sellTotal) || 0) / m) : 0;
@@ -2720,7 +2735,7 @@
     function saveEditTx() {
       const tx = transactions.find(t => t.id === editingTxId); if (!tx) return;
       const items = editTxDraftItems.filter(it => (it.size || '').trim() !== '' || (parseFloat(it.meters) || 0) > 0)
-        .map(it => ({ size: (it.size || '').trim(), meters: parseFloat(it.meters) || 0, unit: (it.unit || 'متر').trim(), buyPrice: parseNum(it.buyPrice), sellPrice: parseNum(it.sellPrice) }));
+        .map(it => ({ size: (it.size || '').trim(), meters: parseFloat(it.meters) || 0, unit: (it.unit || 'متر').trim(), buyPrice: parseNum(it.buyPrice), sellPrice: parseNum(it.sellPrice), discPct: getItemDiscPct(it) }));
       if (!items.length || items.some(i => i.meters <= 0 || i.sellPrice <= 0)) return alert('هر ردیف باید مقدار و فی فروش معتبر داشته باشد.');
       const c = editCalc(items);
       if ((c.priced && c.priced < items.length) || !(c.buy > 0)) return alert('فی خرید همه ردیف‌ها را وارد کنید.');
@@ -2929,7 +2944,7 @@
         </tr>`).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
     }
 
-    function addTxItemRow() { txDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' }); renderTxDraftItems(); updatePreview(); }
+    function addTxItemRow() { txDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '', discPct: '' }); renderTxDraftItems(); updatePreview(); }
     function removeTxItemRow(idx) { if (txDraftItems.length <= 1) return; txDraftItems.splice(idx, 1); renderTxDraftItems(); updatePreview(); }
     function updateTxDraft(idx, field, val) { txDraftItems[idx][field] = field === 'sellPrice' || field === 'buyPrice' ? formatWithCommas(val) : val; updatePreview(); }
     function renderTxDraftItems() {
@@ -2945,11 +2960,12 @@
             <div><label>واحد</label><input type="text" value="${it.unit}" placeholder="متر / عدد" oninput="updateTxDraft(${i},'unit',this.value)" /></div>
             <div><label>فی خرید (ریال)</label><input type="text" inputmode="numeric" class="num-input" value="${it.buyPrice || ''}" placeholder="0" required oninput="formatInputThousands(this); updateTxDraft(${i},'buyPrice',this.value)" /></div>
             <div><label>فی فروش (ریال)</label><input type="text" inputmode="numeric" class="num-input" value="${it.sellPrice}" placeholder="0" required oninput="formatInputThousands(this); updateTxDraft(${i},'sellPrice',this.value)" /></div>
+            <div><label>درصد تخفیف (%)</label><input type="number" step="0.1" min="0" max="100" value="${it.discPct || ''}" placeholder="0" oninput="updateTxDraft(${i},'discPct',this.value)" /></div>
           </div>
         </div>`).join('');
     }
     function getItemsRawSell(items) {
-      return items.reduce((s, it) => s + (parseFloat(it.meters) || 0) * parseNum(it.sellPrice), 0);
+      return items.reduce((s, it) => s + (parseFloat(it.meters) || 0) * parseNum(it.sellPrice) * (1 - getItemDiscPct(it) / 100), 0);
     }
     function onTxDiscPctChange() {
       const pct = Math.max(0, Math.min(100, parseFloat(document.getElementById('txDiscountPct').value) || 0));
@@ -2988,7 +3004,7 @@
       const items = txDraftItems.map(it => {
         const m = parseFloat(it.meters) || 0;
         totalMeters += m;
-        return { size: it.size.trim(), meters: m, unit: (it.unit || 'متر').trim(), buyPrice: parseNum(it.buyPrice), sellPrice: parseNum(it.sellPrice) };
+        return { size: it.size.trim(), meters: m, unit: (it.unit || 'متر').trim(), buyPrice: parseNum(it.buyPrice), sellPrice: parseNum(it.sellPrice), discPct: getItemDiscPct(it) };
       });
       const c = calcSale(items, 0, parseNum(document.getElementById('txDiscount').value));
       const buyTotal = c.buy, sellTotal = c.sell, grossProfit = c.gross, ownerShare10 = c.share, netProfit = c.net;
@@ -2999,7 +3015,7 @@
         linkedPurchaseIds: linkedPurIds, linkedPurchaseNumbers: linkedPurNums,
         is10Paid, isBuyPaid: false, linkCode: usedCode
       });
-      selectedPurchaseIds.clear(); txDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' }];
+      selectedPurchaseIds.clear(); txDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '', discPct: '' }];
       document.getElementById('txDiscount').value = '';
       if (document.getElementById('txDiscountPct')) document.getElementById('txDiscountPct').value = '';
       document.getElementById('txCustomer').value = '';
@@ -3016,9 +3032,9 @@
       ensureCustomerSaved(customer, document.getElementById('invCustPhone').value.trim(), document.getElementById('invCustAddr').value.trim());
       let rows = 0;
       txDraftItems = invItems.map(it => {
-        const qty = Number(it.qty) || 0, price = Math.max(0, (Number(it.price) || 0) - (Number(it.disc) || 0));
-        rows += qty * price;
-        return { size: it.desc || 'کالا', meters: String(qty), unit: it.unit || 'عدد', buyPrice: '', sellPrice: formatWithCommas(Math.round(price)) };
+        const qty = Number(it.qty) || 0, price = Math.max(0, (Number(it.price) || 0) - (Number(it.disc) || 0)), dp = getItemDiscPct(it);
+        rows += qty * price * (1 - dp / 100);
+        return { size: it.desc || 'کالا', meters: String(qty), unit: it.unit || 'عدد', buyPrice: '', sellPrice: formatWithCommas(Math.round(price)), discPct: dp ? String(dp) : '' };
       });
       const pct = parseFloat(document.getElementById('invDiscountPct').value) || 0;
       const disc = Math.round(rows * pct / 100) + parseNum(document.getElementById('invDiscountAmt').value);
@@ -3044,8 +3060,8 @@
       document.getElementById('invDiscountAmt').value = disc ? formatWithCommas(disc) : '0';
       onInvCustomerChange();
       invItems = (tx.items && tx.items.length > 0)
-        ? tx.items.map(it => ({ desc: `${it.size}`, qty: Number(it.meters) || 0, unit: it.unit || 'متر', price: Number(it.sellPrice) || 0, disc: 0 }))
-        : [{ desc: `کابل ${tx.size}`, qty: Number(tx.meters) || 0, unit: 'متر', price: Number(tx.sellPrice) || 0, disc: 0 }];
+        ? tx.items.map(it => ({ desc: `${it.size}`, qty: Number(it.meters) || 0, unit: it.unit || 'متر', price: Number(it.sellPrice) || 0, discPct: getItemDiscPct(it), disc: 0 }))
+        : [{ desc: `کابل ${tx.size}`, qty: Number(tx.meters) || 0, unit: 'متر', price: Number(tx.sellPrice) || 0, discPct: 0, disc: 0 }];
       switchTab('invoice');
     }
 
@@ -3324,17 +3340,18 @@
     function clearInvItems() { invItems = []; renderInvItemsEditor(); renderInvoicePreview(); }
     function updateInvItem(idx, field, val) {
       if (field === 'price' || field === 'disc') invItems[idx][field] = parseNum(val);
-      else if (field === 'qty') invItems[idx][field] = parseFloat(val) || 0;
+      else if (field === 'qty' || field === 'discPct') invItems[idx][field] = parseFloat(val) || 0;
       else invItems[idx][field] = val;
       renderInvoicePreview();
     }
     function renderInvItemsEditor() {
       document.getElementById('invItemsEditor').innerHTML = invItems.map((it, i) => `
-        <div style="display:grid; grid-template-columns: 2fr 0.65fr 0.65fr 1.1fr 1fr auto; gap:7px; align-items:center;">
+        <div style="display:grid; grid-template-columns: 2fr 0.6fr 0.6fr 1.1fr 0.65fr 0.9fr auto; gap:7px; align-items:center;">
           <input type="text" value="${it.desc}" placeholder="نام کالا / خدمات" oninput="updateInvItem(${i},'desc',this.value)" />
           <input type="number" step="0.1" value="${it.qty}" placeholder="مقدار" oninput="updateInvItem(${i},'qty',this.value)" />
           <input type="text" value="${it.unit}" placeholder="واحد" oninput="updateInvItem(${i},'unit',this.value)" />
           <input type="text" inputmode="numeric" class="num-input" value="${it.price ? formatWithCommas(it.price) : ''}" placeholder="مبلغ واحد (ریال)" oninput="formatInputThousands(this); updateInvItem(${i},'price',this.value)" />
+          <input type="number" step="0.1" min="0" max="100" value="${it.discPct || ''}" placeholder="٪ تخفیف" oninput="updateInvItem(${i},'discPct',this.value)" />
           <input type="text" inputmode="numeric" class="num-input" value="${it.disc ? formatWithCommas(it.disc) : ''}" placeholder="تخفیف واحد" oninput="formatInputThousands(this); updateInvItem(${i},'disc',this.value)" />
           <button type="button" class="btn btn-danger" onclick="removeInvItem(${i})">✕</button>
         </div>`).join('');
@@ -3354,10 +3371,11 @@
       const timeFa = getPersianTime();
       let subtotalNoDisc = 0, totalQty = 0, totalItemDisc = 0;
       const rowsHtml = invItems.map((it, idx) => {
-        const qty = Number(it.qty) || 0, price = Number(it.price) || 0, uDisc = Number(it.disc) || 0;
-        const lineRaw = qty * price, lineDisc = qty * uDisc, lineFinal = Math.max(0, lineRaw - lineDisc);
+        const qty = Number(it.qty) || 0, price = Number(it.price) || 0, uDisc = Number(it.disc) || 0, dp = getItemDiscPct(it);
+        const lineRaw = qty * price, lineUnitDisc = qty * uDisc, linePctDisc = Math.round((Math.max(0, lineRaw - lineUnitDisc)) * dp / 100), lineDisc = lineUnitDisc + linePctDisc, lineFinal = Math.max(0, lineRaw - lineDisc);
         subtotalNoDisc += lineRaw; totalQty += qty; totalItemDisc += lineDisc;
-        return `<tr><td style="text-align:center;">${fmt(idx + 1)}</td><td>${it.desc || '-'}</td><td style="text-align:center;">${fmt(qty)}</td><td style="text-align:center;">${it.unit || '-'}</td><td style="text-align:left;">${fmt(price)}</td><td style="text-align:left;">${uDisc > 0 ? fmt(uDisc) : '-'}</td><td style="text-align:left; font-weight:700;">${fmt(lineFinal)}</td></tr>`;
+        const discText = dp > 0 ? `${dp}٪${uDisc > 0 ? ' + ' + fmt(uDisc) : ''}` : (uDisc > 0 ? fmt(uDisc) : '-');
+        return `<tr><td style="text-align:center;">${fmt(idx + 1)}</td><td>${it.desc || '-'}</td><td style="text-align:center;">${fmt(qty)}</td><td style="text-align:center;">${it.unit || '-'}</td><td style="text-align:left;">${fmt(price)}</td><td style="text-align:left;">${discText}</td><td style="text-align:left; font-weight:700;">${fmt(lineFinal)}</td></tr>`;
       }).join('') || `<tr><td colspan="7" style="text-align:center; color:#64748b;">ردیفی ثبت نشده است.</td></tr>`;
       const afterItemDisc = subtotalNoDisc - totalItemDisc;
       const invDiscountTotal = Math.round(afterItemDisc * (discPct / 100)) + discAmtInput;
